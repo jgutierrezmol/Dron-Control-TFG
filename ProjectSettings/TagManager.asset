@@ -8,10 +8,10 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Restricted
   - Water
   - UI
-  - 
+  - Drone
   - 
   - 
   - 
@@ -40,4 +40,22 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Terrain
+    uniqueID: 804371253
+    locked: 0
+  - name: Zones
+    uniqueID: 1104484967
+    locked: 0
+  - name: Structures
+    uniqueID: 3507502701
+    locked: 0
+  - name: Routes
+    uniqueID: 2553376807
+    locked: 0
+  - name: Drones
+    uniqueID: 173434399
+    locked: 0
+  - name: UI
+    uniqueID: 2783624423
     locked: 0
