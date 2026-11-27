@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class DroneManager : MonoBehaviour
 {
+    public DroneController prefab;
+
     public static DroneManager Instance { get; private set; }
     public int Available { get; private set; }
 
@@ -27,5 +29,13 @@ public class DroneManager : MonoBehaviour
     public void Release()
     {
         Available++;
+    }
+
+    public DroneController Spawn(RouteData route)
+    {
+        DroneController drone = Instantiate(prefab, route.points[0], Quaternion.identity);
+        drone.Begin(route);
+        route.drone = drone;
+        return drone;
     }
 }

@@ -80,6 +80,9 @@ public class RouteManager : MonoBehaviour
 
     void OnLeftClick(Vector3 world)
     {
+        if (ClickHitsDrone(world))
+            return;
+
         int routeIndex;
         int pointIndex;
         if (!building && FindWaypoint(world, out routeIndex, out pointIndex))
@@ -96,7 +99,7 @@ public class RouteManager : MonoBehaviour
             int near = FindRouteNear(world);
             if (near >= 0 && FindProduction(world) == null)
             {
-                selected = near;
+                selected = near;  
                 return;
             }
 
@@ -180,6 +183,8 @@ public class RouteManager : MonoBehaviour
         data.destination = city;
         data.points.AddRange(draftPoints);
         data.recharges.AddRange(draftRecharge);
+        
+        data.drone = DroneManager.Instance.Spawn(data);
 
         routes.Add(data);
         lines.Add(CreateLine("Route" + routes.Count));
@@ -206,6 +211,9 @@ public class RouteManager : MonoBehaviour
     {
         if (building || selected < 0 || selected >= routes.Count)
             return;
+        
+        if (routes[selected].drone != null)
+            Destroy(routes[selected].drone.gameObject);
 
         Destroy(lines[selected].gameObject);
         routes.RemoveAt(selected);
@@ -436,6 +444,17 @@ public class RouteManager : MonoBehaviour
         }
 
         return null;
+    }
+    bool ClickHitsDrone(Vector3 world)
+    {
+        DroneController[] drones = FindObjectsOfType<DroneController>();
+        for (int i = 0; i < drones.Length; i++)
+        {
+            if (Vector2.Distance(world, drones[i].transform.position) <= 0.71f)
+                return true;
+        }
+
+        return false;
     }
 
     Vector3 MouseWorld()
