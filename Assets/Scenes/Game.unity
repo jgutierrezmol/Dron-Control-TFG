@@ -2024,7 +2024,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 911456802}
         m_TargetAssemblyTypeName: InterfaceManager, Assembly-CSharp
-        m_MethodName: Repetir
+        m_MethodName: Repeat
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3827,7 +3827,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 911456802}
         m_TargetAssemblyTypeName: InterfaceManager, Assembly-CSharp
-        m_MethodName: Tornar
+        m_MethodName: Return
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4715,7 +4715,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   levelConfig: {fileID: 11400000, guid: d919f4ffbbd3d964db599b55c3809d01, type: 2}
-  demandConfig: {fileID: 11400000, guid: 5a2d2021df472db4f91f274b4a5185aa, type: 2}
   clockText: {fileID: 980989545}
   targetCityLevel: 3
 --- !u!4 &1493508507
@@ -5164,7 +5163,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 911456802}
         m_TargetAssemblyTypeName: InterfaceManager, Assembly-CSharp
-        m_MethodName: Seguir
+        m_MethodName: Follow
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DroneConfig_Default
   m_EditorClassIdentifier: 
   speed: 3
-  deliverySpeedBonus: 1.25
+  deliverySpeedBonus: 1.2
   batteryCapacity: 100
   batteryCostPerUnit: 5
   warningRadius: 1.2

@@ -67,7 +67,7 @@ public class DroneManager : MonoBehaviour
             unlockedFourth = true;
             Available++;
             AudioManager.Unlock();
-            Debug.Log("Cuarto dron disponible");
+            Debug.Log("Quart dron disponible");
         }
     }
 
@@ -87,7 +87,7 @@ public class DroneManager : MonoBehaviour
         StartCoroutine(RepairOne(seconds));
         AudioManager.Crash();
         AudioManager.RepairStart();
-        Debug.Log("Choque");
+        Debug.Log("Col·lisió");
     }
 
     IEnumerator RepairOne(float seconds)
@@ -98,7 +98,7 @@ public class DroneManager : MonoBehaviour
         Release();
         if (Repairing == 0)
             AudioManager.RepairEnd();
-        Debug.Log("Dron reparado");
+        Debug.Log("Dron reparat");
     }
 
 }

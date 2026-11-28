@@ -174,7 +174,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void Seguir()
+    public void Follow()
     {
         if (State != MatchState.Paused)
             return;

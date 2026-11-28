@@ -7,7 +7,14 @@ Per provar directament l'estat actual del joc sense necessitat d'instal·lar Uni
 3. Descomprimiu **tot el contingut** del fitxer `.zip` en una carpeta local.
 4. Executeu el fitxer `.exe` principal.
 
-### Contingut del prototip actual (PAC 2):
-* **Menu inicial:** Botons clickables jugar, opcions i sortir.
-* **Menu opcions:** Tornar és l'unic boto clickable
-* **Videojoc:** Pantalla esquematica de proposta de joc. Cap interració.
+#Com provar el joc en Unity
+- La versió del editor ha sigut **Unity 2021.3.4f1**.
+- Obrir l'escena `Assets/Scenes/MainTitle.unity` i premeu Play. L'escena de la partida és `Assets/Scenes/Game.unity`.
+
+### Controls
+- Al menú inicial: **Jugar** entra a la partida i **Sortir** tanca l'aplicació.
+- Clic esquerre en un centre de producció: comença una ruta. Els clics següents afegeixen punts. Un clic en una estació de recàrrega afegeix una parada de recàrrega, i un clic en una ciutat confirma la ruta.
+- Clic dret: desfa l'últim punt de la ruta que s'està dibuixant.
+- **Supr**: esborra la ruta seleccionada.
+- **Espai**: pausa o reprèn.
+- **1**, **2** i **3**: velocitat lenta, normal i ràpida.

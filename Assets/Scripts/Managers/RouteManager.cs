@@ -113,7 +113,7 @@ public class RouteManager : MonoBehaviour
         if (Vector3.Distance(world, draftPoints[draftPoints.Count - 1]) < 0.2f)
             return;
 
-        //sols es pinten las balizas si son valides.
+        //sols es pinten las balises si son valides
         RechargeController station = FindStation(world);
         if (station != null)
         {
@@ -164,7 +164,7 @@ public class RouteManager : MonoBehaviour
         if (!IsRouteValid(draftPoints, draftRecharge))
         {
             RemoveLastDraftPoint();
-            Debug.Log("Ruta no valida");
+            Debug.Log("Ruta no vàlida");
             AudioManager.Error();
             return;
         }
@@ -172,7 +172,7 @@ public class RouteManager : MonoBehaviour
         if (!DroneManager.Instance.TryAssign())
         {
             RemoveLastDraftPoint();
-            Debug.Log("No hay dron libre");
+            Debug.Log("No hi ha dron lliure");
             AudioManager.Error();
             return;
         }
@@ -200,7 +200,7 @@ public class RouteManager : MonoBehaviour
         if (!IsRouteValid(draftPoints, draftRecharge))
         {
             RemoveLastDraftPoint();
-            Debug.Log("Ruta no valida");
+            Debug.Log("Ruta no vàlida");
             AudioManager.Error();
             return;
         }

@@ -9,9 +9,9 @@ public class MainTitle : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
 
-    public void Salir()
+    public void Quit()
     {
-        Debug.Log("out");
+        Debug.Log("Sortir");
         Application.Quit();
     }
 }

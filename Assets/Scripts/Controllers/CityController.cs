@@ -49,14 +49,14 @@ public class CityController : MonoBehaviour
                 grain = 0;
                 coal = 0;
                 ApplySprite();
-                Debug.Log(pointId + " sube a nivel " + level);
+                Debug.Log(pointId + " puja a nivell " + level);
                 AudioManager.LevelUp();
                 DroneManager.Instance.OnCityLevelChanged();
             }
             else
             {
                 IsComplete = true;
-                Debug.Log(pointId + " ha completado el nivel 3");
+                Debug.Log(pointId + " ha finalitzat el nivell 3");
             }
         }
     }

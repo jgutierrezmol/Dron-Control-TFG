@@ -82,7 +82,7 @@ public class InterfaceManager : MonoBehaviour
 
         if (MenuOpen)
         {
-            Seguir();
+            Follow();
             return;
         }
 
@@ -101,19 +101,19 @@ public class InterfaceManager : MonoBehaviour
         matchMenu.SetActive(true);
     }
 
-    public void Seguir() 
+    public void Follow() 
     {
         matchMenu.SetActive(false);
-        GameManager.Instance.Seguir();
+        GameManager.Instance.Follow();
     }
 
-    public void Repetir()
+    public void Repeat()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene("Game");
     }
 
-    public void Tornar()
+    public void Return()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainTitle");
