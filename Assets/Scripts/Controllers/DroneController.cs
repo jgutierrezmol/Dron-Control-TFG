@@ -34,7 +34,6 @@ public class DroneController : MonoBehaviour
     WaitKind waitKind = WaitKind.None;
     ResourceKind cargo;
     bool carrying;
-    bool tookStock;
     bool waitingForStock;
     float rechargeTimer;
     
@@ -63,7 +62,6 @@ public class DroneController : MonoBehaviour
         stoppedByPlayer = false;
         outOfBattery = false;
         carrying = false;
-        tookStock = false;
         waitingForStock = false;
         waitKind = WaitKind.None;
         transform.position = data.points[0];
@@ -84,7 +82,6 @@ public class DroneController : MonoBehaviour
 
             if (route.origin.TryTake())
             {
-                tookStock = true;
                 waitingForStock = false;
                 StartWait(WaitKind.Load);
             }
@@ -160,12 +157,10 @@ public class DroneController : MonoBehaviour
 
     void BeginProductionStop()
     {
-        tookStock = false;
         waitingForStock = false;
 
         if (!carrying && route.origin.TryTake())
         {
-            tookStock = true;
             StartWait(WaitKind.Load);
             return;
         }
@@ -217,7 +212,6 @@ public class DroneController : MonoBehaviour
             speed = droneConfig.speed;
         }
 
-        tookStock = false;
         waitKind = WaitKind.None;
         RefreshSprite();
     }
@@ -240,8 +234,8 @@ public class DroneController : MonoBehaviour
 
     float OutboundSpeed()
     {
-        CityMarker[] cities = FindObjectsOfType<CityMarker>();
-        foreach (CityMarker city in cities)
+        CityController[] cities = FindObjectsOfType<CityController>();
+        foreach (CityController city in cities)
         {
             if (city != route.destination && route.destination.level < city.level)
                 return droneConfig.speed * droneConfig.deliverySpeedBonus;

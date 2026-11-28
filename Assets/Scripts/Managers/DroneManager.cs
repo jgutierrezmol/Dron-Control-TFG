@@ -47,7 +47,7 @@ public class DroneManager : MonoBehaviour
     public void OnCityLevelChanged()
     {
         int ready = 0;
-        CityMarker[] cities = FindObjectsOfType<CityMarker>();
+        CityController[] cities = FindObjectsOfType<CityController>();
         for (int i = 0; i < cities.Length; i++)
         {
             if (cities[i].level >= GameManager.Instance.levelConfig.droneUnlockCityLevel)

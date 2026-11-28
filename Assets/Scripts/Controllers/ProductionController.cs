@@ -7,7 +7,7 @@ public enum ResourceKind
     Manufactured
 }
 
-public class ProductionMarker : MonoBehaviour
+public class ProductionController : MonoBehaviour
 {
     public string pointId;
     public ResourceKind resource;

@@ -14,7 +14,7 @@ public class RouteManager : MonoBehaviour
     LineRenderer preview;
     readonly List<Vector3> draftPoints = new List<Vector3>();
     readonly List<bool> draftRecharge = new List<bool>();
-    ProductionMarker draftOrigin;
+    ProductionController draftOrigin;
     bool building;
 
     int selected = -1;
@@ -101,7 +101,7 @@ public class RouteManager : MonoBehaviour
                 return;
             }
 
-            ProductionMarker production = FindProduction(world);
+            ProductionController production = FindProduction(world);
             if (production != null)
                 StartDraft(production);
             return;
@@ -114,13 +114,13 @@ public class RouteManager : MonoBehaviour
             return;
 
         //sols es pinten las balizas si son valides.
-        RechargeMarker station = FindStation(world);
+        RechargeController station = FindStation(world);
         if (station != null)
         {
             TryAddDraftPoint(station.transform.position, true);
             return;
         }
-        CityMarker city = FindCity(world);
+        CityController city = FindCity(world);
         if (city != null)
         {
             TryConfirm(city);
@@ -146,7 +146,7 @@ public class RouteManager : MonoBehaviour
         draftRecharge.RemoveAt(draftRecharge.Count - 1);
     }
 
-    void StartDraft(ProductionMarker production)
+    void StartDraft(ProductionController production)
     {
         ClearDraft();
         selected = -1;
@@ -156,7 +156,7 @@ public class RouteManager : MonoBehaviour
         draftRecharge.Add(false);
     }
 
-    void TryConfirm(CityMarker city)
+    void TryConfirm(CityController city)
     {
         draftPoints.Add(city.transform.position);
         draftRecharge.Add(false);
@@ -287,8 +287,8 @@ public class RouteManager : MonoBehaviour
         Vector3 extra = world;
         bool recharge = false;
 
-        RechargeMarker station = FindStation(world);
-        CityMarker city = FindCity(world);
+        RechargeController station = FindStation(world);
+        CityController city = FindCity(world);
         if (station != null)
         {
             extra = station.transform.position;
@@ -473,9 +473,9 @@ public class RouteManager : MonoBehaviour
         return Vector3.Distance(a, b);
     }
 
-    ProductionMarker FindProduction(Vector3 world) { return Overlap<ProductionMarker>(world); }
-    CityMarker FindCity(Vector3 world) { return Overlap<CityMarker>(world); }
-    RechargeMarker FindStation(Vector3 world) { return Overlap<RechargeMarker>(world); }
+    ProductionController FindProduction(Vector3 world) { return Overlap<ProductionController>(world); }
+    CityController FindCity(Vector3 world) { return Overlap<CityController>(world); }
+    RechargeController FindStation(Vector3 world) { return Overlap<RechargeController>(world); }
 
     T Overlap<T>(Vector3 world) where T : Component
     {

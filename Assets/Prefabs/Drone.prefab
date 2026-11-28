@@ -148,12 +148,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   droneConfig: {fileID: 11400000, guid: 3d85dac4144c4224fae70a41f84515df, type: 2}
   idleSprite: {fileID: 21300000, guid: 91a4a68cd7c39c64ab1c3dfa768da322, type: 3}
-  movingSprite: {fileID: 21300000, guid: eb97587df2f8550419455b36f4535fdf, type: 3}
+  movingSprite: {fileID: 450032527, guid: 90512cd380e6f3349bf3c8f90e7dbf75, type: 3}
   selectedSprite: {fileID: 21300000, guid: 2bb9ce4827c1554469c19e107b476862, type: 3}
   rechargingSprite: {fileID: 21300000, guid: c5db19f09d1508d428b8023d0aebd060, type: 3}
   damagedSprite: {fileID: 21300000, guid: f24a85941c051f944a6f6e60a9846cc2, type: 3}
   battery: 0
-  carryingSprite: {fileID: 21300000, guid: bddb7f402bbd4a4428cd1980874af42c, type: 3}
+  carryingSprite: {fileID: -281770673, guid: 90512cd380e6f3349bf3c8f90e7dbf75, type: 3}
 --- !u!212 &817562179388835740
 SpriteRenderer:
   m_ObjectHideFlags: 0

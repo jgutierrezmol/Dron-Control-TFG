@@ -28,8 +28,8 @@ public class InterfaceManager : MonoBehaviour
     public bool MenuOpen => matchMenu.activeSelf;
 
     DroneController selectedDrone;
-    CityMarker selectedCity;
-    ProductionMarker selectedProduction;
+    CityController selectedCity;
+    ProductionController selectedProduction;
     bool endShown;
 
     void Awake()
@@ -238,7 +238,7 @@ public class InterfaceManager : MonoBehaviour
         Collider2D[] hits = Physics2D.OverlapPointAll(world);
         for (int i = 0; i < hits.Length; i++)
         {
-            CityMarker city = hits[i].GetComponent<CityMarker>();
+            CityController city = hits[i].GetComponent<CityController>();
             if (city != null)
             {
                 selectedCity = city;
@@ -251,7 +251,7 @@ public class InterfaceManager : MonoBehaviour
 
         for (int i = 0; i < hits.Length; i++)
         {
-            ProductionMarker production = hits[i].GetComponent<ProductionMarker>();
+            ProductionController production = hits[i].GetComponent<ProductionController>();
             if (production != null)
             {
                 selectedProduction = production;

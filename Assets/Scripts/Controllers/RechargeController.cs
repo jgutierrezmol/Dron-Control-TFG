@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class RechargeMarker : MonoBehaviour
+public class RechargeController : MonoBehaviour
 {
     public string pointId = "recharge";
 }

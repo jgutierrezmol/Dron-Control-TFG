@@ -18,4 +18,8 @@ public class LevelConfig : ScriptableObject
     [Header("Produccion")]
     public int maxStock = 3;
     public float stockRegenSeconds = 4f;
+
+    [Header("QuantityForLevel")]
+    public int[] grainPerLevel = { 4, 6, 8 };
+    public int[] coalPerLevel = { 4, 6, 8 };
 }

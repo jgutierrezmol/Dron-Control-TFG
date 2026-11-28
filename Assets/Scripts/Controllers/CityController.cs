@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class CityMarker : MonoBehaviour
+public class CityController : MonoBehaviour
 {
     public string pointId;
     public int level = 1;
@@ -16,8 +16,8 @@ public class CityMarker : MonoBehaviour
     public int Grain => grain;
     public int Coal => coal;
 
-    public int GrainNeed => GameManager.Instance.demandConfig.grainPerLevel[level - 1];
-    public int CoalNeed => GameManager.Instance.demandConfig.coalPerLevel[level - 1];
+    public int GrainNeed => GameManager.Instance.levelConfig.grainPerLevel[level - 1];
+    public int CoalNeed => GameManager.Instance.levelConfig.coalPerLevel[level - 1];
 
     public bool IsComplete { get; private set; }
 
@@ -39,9 +39,9 @@ public class CityMarker : MonoBehaviour
         else
             return;
 
-        DemandConfig demand = GameManager.Instance.demandConfig;
+        LevelConfig levelConfig = GameManager.Instance.levelConfig;
         int index = level - 1;
-        if (grain >= demand.grainPerLevel[index] && coal >= demand.coalPerLevel[index])
+        if (grain >= levelConfig.grainPerLevel[index] && coal >= levelConfig.coalPerLevel[index])
         {
             if (level < 3)
             {
