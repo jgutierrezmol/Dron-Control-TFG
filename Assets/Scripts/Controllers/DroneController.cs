@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class DroneController : MonoBehaviour
 {
@@ -43,11 +42,10 @@ public class DroneController : MonoBehaviour
 
     public bool Crashing => crashing;
 
-    public void MarkCrashing()
-    {
-        crashing = true;
-    }
+    public float Battery => battery;
+    public bool IsStopped => stoppedByPlayer;
 
+    
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -101,12 +99,6 @@ public class DroneController : MonoBehaviour
         if (outOfBattery)
             return;
 
-        if (Input.GetMouseButtonDown(0) && !PointerOverUi() && ClickedThisDrone())
-        {
-            stoppedByPlayer = !stoppedByPlayer;
-            body.WakeUp();
-            RefreshSprite();
-        }
     }
 
     void FixedUpdate()
@@ -197,6 +189,13 @@ public class DroneController : MonoBehaviour
             ? droneConfig.rechargeSeconds
             : droneConfig.loadUnloadSeconds;
         RefreshSprite();
+
+        if (kind == WaitKind.Load)
+            AudioManager.Load();
+        else if (kind == WaitKind.Unload)
+            AudioManager.Unload();
+        else
+            AudioManager.Recharge();
     }
 
     void FinishWait()
@@ -251,20 +250,6 @@ public class DroneController : MonoBehaviour
         return droneConfig.speed;
     }
 
-    bool ClickedThisDrone()
-    {
-        Vector3 screen = Input.mousePosition;
-        screen.z = -Camera.main.transform.position.z;
-        Vector3 world = Camera.main.ScreenToWorldPoint(screen);
-        world.z = 0f;
-        return Vector2.Distance(world, transform.position) <= 0.71f;
-    }
-
-    bool PointerOverUi()
-    {
-        return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-    }
-
     void SetSprite(Sprite sprite)
     {
         spriteRenderer.sprite = sprite;
@@ -286,4 +271,41 @@ public class DroneController : MonoBehaviour
 
         DroneManager.Instance.Crash(this, otherDrone);
     }
+    public void MarkCrashing()
+    {
+        crashing = true;
+    }
+    public void ToggleStop()
+    {
+        if (outOfBattery || crashing)
+            return;
+
+        stoppedByPlayer = !stoppedByPlayer;
+
+        if (stoppedByPlayer)
+            AudioManager.StopDrone();
+        else
+            AudioManager.StartDrone();
+
+        body.WakeUp();
+        RefreshSprite();
+    }
+
+    public string Status()
+    {
+        if (stoppedByPlayer)
+            return "Aturat";
+        if (waitingForStock)
+            return "Esperant estoc";
+        if (waiting && waitKind == WaitKind.Load)
+            return "Carregant";
+        if (waiting && waitKind == WaitKind.Unload)
+            return "Descarregant";
+        if (waiting)
+            return "Recarregant";
+        if (carrying)
+            return "En vol amb càrrega";
+        return "En vol";
+    }
+
 }

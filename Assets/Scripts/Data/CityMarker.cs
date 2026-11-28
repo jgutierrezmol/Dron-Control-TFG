@@ -13,6 +13,12 @@ public class CityMarker : MonoBehaviour
 
     SpriteRenderer spriteRenderer;
 
+    public int Grain => grain;
+    public int Coal => coal;
+
+    public int GrainNeed => GameManager.Instance.demandConfig.grainPerLevel[level - 1];
+    public int CoalNeed => GameManager.Instance.demandConfig.coalPerLevel[level - 1];
+
     public bool IsComplete { get; private set; }
 
     void Start()
@@ -44,6 +50,7 @@ public class CityMarker : MonoBehaviour
                 coal = 0;
                 ApplySprite();
                 Debug.Log(pointId + " sube a nivel " + level);
+                AudioManager.LevelUp();
                 DroneManager.Instance.OnCityLevelChanged();
             }
             else

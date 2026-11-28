@@ -13,5 +13,7 @@ public class DroneWarning : MonoBehaviour
             return;
 
         Debug.Log("Alerta de proximidad");
+        if (self.GetInstanceID() < otherDrone.GetInstanceID())
+            AudioManager.Alarm();
     }
 }

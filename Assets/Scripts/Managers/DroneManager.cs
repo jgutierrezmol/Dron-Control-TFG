@@ -58,6 +58,7 @@ public class DroneManager : MonoBehaviour
         {
             unlockedThird = true;
             Available++;
+            AudioManager.Unlock();
             Debug.Log("Tercer dron disponible");
         }
 
@@ -65,6 +66,7 @@ public class DroneManager : MonoBehaviour
         {
             unlockedFourth = true;
             Available++;
+            AudioManager.Unlock();
             Debug.Log("Cuarto dron disponible");
         }
     }
@@ -83,6 +85,8 @@ public class DroneManager : MonoBehaviour
         Destroy(b.gameObject);
         StartCoroutine(RepairOne(seconds));
         StartCoroutine(RepairOne(seconds));
+        AudioManager.Crash();
+        AudioManager.RepairStart();
         Debug.Log("Choque");
     }
 
@@ -92,6 +96,8 @@ public class DroneManager : MonoBehaviour
         yield return new WaitForSeconds(seconds);
         Repairing--;
         Release();
+        if (Repairing == 0)
+            AudioManager.RepairEnd();
         Debug.Log("Dron reparado");
     }
 

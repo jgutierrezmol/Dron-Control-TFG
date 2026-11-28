@@ -15,6 +15,7 @@ public class GameManager : MonoBehaviour
     public DemandConfig demandConfig;
     public TextMeshProUGUI clockText;
     public int targetCityLevel = 3;
+    bool tenSecondWarning;
 
     public MatchState State { get; private set; } = MatchState.Playing;
 
@@ -40,10 +41,16 @@ public class GameManager : MonoBehaviour
     {
         if (State == MatchState.Playing)
         {
+            if (!tenSecondWarning && remaining <= 10f)
+            {
+                tenSecondWarning = true;
+                AudioManager.TenSeconds();
+            }
             remaining -= Time.deltaTime;
             if (remaining <= 0f)
             {
                 remaining = 0f;
+                AudioManager.TimeUp();
                 Enter(MatchState.Defeat);
             }
             else if (CitiesReachedTarget())
@@ -80,6 +87,7 @@ public class GameManager : MonoBehaviour
         if (lastScale <= 0f)
             lastScale = 1f;
         State = MatchState.Paused;
+        AudioManager.PauseGame();
         TimeManager.Instance.Apply(0f);
     }
 
@@ -135,5 +143,44 @@ public class GameManager : MonoBehaviour
         int minutes = total / 60;
         int seconds = total % 60;
         clockText.text = minutes.ToString("00") + ":" + seconds.ToString("00");
+    }
+
+    public int ScoreIcons()
+    {
+        float fraction = remaining / levelConfig.levelDurationSeconds;
+        if (fraction >= levelConfig.fiveDronesAt)
+            return 5;
+        if (fraction >= levelConfig.fourDronesAt)
+            return 4;
+        if (fraction >= levelConfig.threeDronesAt)
+            return 3;
+        if (fraction >= levelConfig.twoDronesAt)
+            return 2;
+        return 1;
+    }
+
+    public void OpenPauseMenu()
+    {
+        if (State == MatchState.Victory || State == MatchState.Defeat)
+            return;
+
+        if (State == MatchState.Playing)
+        {
+            lastScale = TimeManager.Instance.CurrentScale;
+            if (lastScale <= 0f)
+                lastScale = 1f;
+            State = MatchState.Paused;
+            AudioManager.PauseGame();
+            TimeManager.Instance.Apply(0f);
+        }
+    }
+
+    public void Seguir()
+    {
+        if (State != MatchState.Paused)
+            return;
+
+        State = MatchState.Playing;
+        TimeManager.Instance.Apply(lastScale);
     }
 }

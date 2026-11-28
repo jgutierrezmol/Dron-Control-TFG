@@ -14,7 +14,8 @@ public class ProductionMarker : MonoBehaviour
 
     [SerializeField] int stock;
     float regenTimer;
-
+    
+    public int Stock => stock;
     void Start()
     {
         stock = GameManager.Instance.levelConfig.maxStock;

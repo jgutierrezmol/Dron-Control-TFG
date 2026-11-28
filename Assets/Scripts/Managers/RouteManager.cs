@@ -44,6 +44,9 @@ public class RouteManager : MonoBehaviour
         if (!MatchOpen())
             return;
 
+        if (InterfaceManager.Instance != null && InterfaceManager.Instance.MenuOpen)
+            return;
+
         Vector3 world = MouseWorld();
 
         if (dragRoute >= 0)
@@ -61,14 +64,6 @@ public class RouteManager : MonoBehaviour
             OnLeftClick(world);
         if (!overUi && Input.GetMouseButtonDown(1))
             OnRightClick();
-
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            if (building)
-                ClearDraft();
-            else
-                selected = -1;
-        }
 
         if (Input.GetKeyDown(KeyCode.Delete))
             DeleteSelected();
@@ -118,23 +113,22 @@ public class RouteManager : MonoBehaviour
         if (Vector3.Distance(world, draftPoints[draftPoints.Count - 1]) < 0.2f)
             return;
 
+        //sols es pinten las balizas si son valides.
         RechargeMarker station = FindStation(world);
         if (station != null)
         {
-            draftPoints.Add(station.transform.position);
-            draftRecharge.Add(true);
+            TryAddDraftPoint(station.transform.position, true);
             return;
         }
-
         CityMarker city = FindCity(world);
         if (city != null)
         {
             TryConfirm(city);
             return;
         }
+        TryAddDraftPoint(world, false);
 
-        draftPoints.Add(world);
-        draftRecharge.Add(false);
+        AudioManager.Point();
     }
 
     void OnRightClick()
@@ -171,6 +165,7 @@ public class RouteManager : MonoBehaviour
         {
             RemoveLastDraftPoint();
             Debug.Log("Ruta no valida");
+            AudioManager.Error();
             return;
         }
 
@@ -178,6 +173,7 @@ public class RouteManager : MonoBehaviour
         {
             RemoveLastDraftPoint();
             Debug.Log("No hay dron libre");
+            AudioManager.Error();
             return;
         }
 
@@ -192,7 +188,24 @@ public class RouteManager : MonoBehaviour
         routes.Add(data);
         lines.Add(CreateLine("Route" + routes.Count));
         waypointViews.Add(CreateWaypoints(routes.Count - 1));
+        AudioManager.Route();
         ClearDraft();
+    }
+
+    void TryAddDraftPoint(Vector3 position, bool recharge)
+    {
+        draftPoints.Add(position);
+        draftRecharge.Add(recharge);
+
+        if (!IsRouteValid(draftPoints, draftRecharge))
+        {
+            RemoveLastDraftPoint();
+            Debug.Log("Ruta no valida");
+            AudioManager.Error();
+            return;
+        }
+
+        AudioManager.Point();
     }
 
     void RemoveLastDraftPoint()
@@ -214,7 +227,9 @@ public class RouteManager : MonoBehaviour
     {
         if (building || selected < 0 || selected >= routes.Count)
             return;
-        
+
+        AudioManager.Delete();
+
         if (routes[selected].drone != null)
             Destroy(routes[selected].drone.gameObject);
 
@@ -504,5 +519,13 @@ public class RouteManager : MonoBehaviour
     {
         MatchState state = GameManager.Instance.State;
         return state == MatchState.Playing || state == MatchState.Paused;
+    }
+
+    public bool CancelDraft()
+    {
+        if (!building)
+            return false;
+        ClearDraft();
+        return true;
     }
 }
