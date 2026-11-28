@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8697344520286076714}
   - component: {fileID: 6688613491286922975}
+  - component: {fileID: 3704780339426550797}
   m_Layer: 6
   m_Name: Warning
   m_TagString: Untagged
@@ -48,6 +49,18 @@ CircleCollider2D:
   m_Offset: {x: 0, y: 0}
   serializedVersion: 2
   m_Radius: 1.2
+--- !u!114 &3704780339426550797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 764854438973892474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f10fca5e8da0fb42835bf7c262810a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3772433390250129726
 GameObject:
   m_ObjectHideFlags: 0
@@ -139,6 +152,8 @@ MonoBehaviour:
   selectedSprite: {fileID: 21300000, guid: 2bb9ce4827c1554469c19e107b476862, type: 3}
   rechargingSprite: {fileID: 21300000, guid: c5db19f09d1508d428b8023d0aebd060, type: 3}
   damagedSprite: {fileID: 21300000, guid: f24a85941c051f944a6f6e60a9846cc2, type: 3}
+  battery: 0
+  carryingSprite: {fileID: 21300000, guid: bddb7f402bbd4a4428cd1980874af42c, type: 3}
 --- !u!212 &817562179388835740
 SpriteRenderer:
   m_ObjectHideFlags: 0

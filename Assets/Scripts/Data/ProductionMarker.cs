@@ -11,4 +11,39 @@ public class ProductionMarker : MonoBehaviour
 {
     public string pointId;
     public ResourceKind resource;
+
+    [SerializeField] int stock;
+    float regenTimer;
+
+    void Start()
+    {
+        stock = GameManager.Instance.levelConfig.maxStock;
+        regenTimer = 0f;
+    }
+
+    void Update()
+    {
+        int maxStock = GameManager.Instance.levelConfig.maxStock;
+        if (stock >= maxStock)
+        {
+            regenTimer = 0f;
+            return;
+        }
+
+        regenTimer += Time.deltaTime;
+        if (regenTimer >= GameManager.Instance.levelConfig.stockRegenSeconds)
+        {
+            regenTimer = 0f;
+            stock++;
+        }
+    }
+
+    public bool TryTake()
+    {
+        if (stock <= 0)
+            return false;
+
+        stock--;
+        return true;
+    }
 }

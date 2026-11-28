@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class DroneManager : MonoBehaviour
@@ -5,8 +6,12 @@ public class DroneManager : MonoBehaviour
     public DroneController prefab;
 
     public static DroneManager Instance { get; private set; }
-    public int Available { get; private set; }
 
+    public int Repairing { get; private set; }
+
+    public int Available { get; private set; }
+    bool unlockedThird;
+    bool unlockedFourth;
     void Awake()
     {
         Instance = this;
@@ -38,4 +43,56 @@ public class DroneManager : MonoBehaviour
         route.drone = drone;
         return drone;
     }
+
+    public void OnCityLevelChanged()
+    {
+        int ready = 0;
+        CityMarker[] cities = FindObjectsOfType<CityMarker>();
+        for (int i = 0; i < cities.Length; i++)
+        {
+            if (cities[i].level >= GameManager.Instance.levelConfig.droneUnlockCityLevel)
+                ready++;
+        }
+
+        if (!unlockedThird && ready >= 1)
+        {
+            unlockedThird = true;
+            Available++;
+            Debug.Log("Tercer dron disponible");
+        }
+
+        if (!unlockedFourth && ready >= 2)
+        {
+            unlockedFourth = true;
+            Available++;
+            Debug.Log("Cuarto dron disponible");
+        }
+    }
+
+    public void Crash(DroneController a, DroneController b)
+    {
+        if (a.Crashing || b.Crashing)
+            return;
+
+        float seconds = a.droneConfig.repairSeconds;
+        a.MarkCrashing();
+        b.MarkCrashing();
+        RouteManager.Instance.RemoveRouteOf(a);
+        RouteManager.Instance.RemoveRouteOf(b);
+        Destroy(a.gameObject);
+        Destroy(b.gameObject);
+        StartCoroutine(RepairOne(seconds));
+        StartCoroutine(RepairOne(seconds));
+        Debug.Log("Choque");
+    }
+
+    IEnumerator RepairOne(float seconds)
+    {
+        Repairing++;
+        yield return new WaitForSeconds(seconds);
+        Repairing--;
+        Release();
+        Debug.Log("Dron reparado");
+    }
+
 }

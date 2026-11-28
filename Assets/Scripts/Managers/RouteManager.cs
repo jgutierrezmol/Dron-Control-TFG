@@ -24,8 +24,11 @@ public class RouteManager : MonoBehaviour
     Material lineMaterial;
     LayerMask restrictedMask;
 
+    public static RouteManager Instance { get; private set; }
+
     void Awake()
     {
+        Instance = this;
         restrictedMask = LayerMask.GetMask("Restricted");
         Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (shader == null)
@@ -221,6 +224,32 @@ public class RouteManager : MonoBehaviour
         waypointViews.RemoveAt(selected);
         DroneManager.Instance.Release();
         selected = -1;
+    }
+
+    public void RemoveRouteOf(DroneController drone)
+    {
+        for (int i = 0; i < routes.Count; i++)
+        {
+            if (routes[i].drone != drone)
+                continue;
+
+            Destroy(lines[i].gameObject);
+            routes.RemoveAt(i);
+            lines.RemoveAt(i);
+            waypointViews.RemoveAt(i);
+
+            if (selected == i)
+                selected = -1;
+            else if (selected > i)
+                selected--;
+
+            if (dragRoute == i)
+                dragRoute = -1;
+            else if (dragRoute > i)
+                dragRoute--;
+
+            return;
+        }
     }
 
     void FinishDrag()

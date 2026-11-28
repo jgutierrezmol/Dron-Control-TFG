@@ -22,6 +22,32 @@ public class DroneController : MonoBehaviour
     bool stoppedByPlayer;
     bool outOfBattery;
 
+    public Sprite carryingSprite;
+
+    enum WaitKind
+    {
+        None,
+        Recharge,
+        Load,
+        Unload
+    }
+
+    WaitKind waitKind = WaitKind.None;
+    ResourceKind cargo;
+    bool carrying;
+    bool tookStock;
+    bool waitingForStock;
+    float rechargeTimer;
+    
+    bool crashing;
+
+    public bool Crashing => crashing;
+
+    public void MarkCrashing()
+    {
+        crashing = true;
+    }
+
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -38,9 +64,13 @@ public class DroneController : MonoBehaviour
         waiting = false;
         stoppedByPlayer = false;
         outOfBattery = false;
+        carrying = false;
+        tookStock = false;
+        waitingForStock = false;
+        waitKind = WaitKind.None;
         transform.position = data.points[0];
         body.position = data.points[0];
-        SetSprite(movingSprite);
+        BeginProductionStop();
     }
 
     void Update()
@@ -48,35 +78,40 @@ public class DroneController : MonoBehaviour
         if (route == null)
             return;
 
-        if (waiting)
+        if (waitingForStock && !stoppedByPlayer)
+        {
+            rechargeTimer -= Time.deltaTime;
+            if (rechargeTimer <= 0f)
+                battery = droneConfig.batteryCapacity;
+
+            if (route.origin.TryTake())
+            {
+                tookStock = true;
+                waitingForStock = false;
+                StartWait(WaitKind.Load);
+            }
+        }
+        else if (waiting && !stoppedByPlayer)
         {
             waitTimer -= Time.deltaTime;
             if (waitTimer <= 0f)
-            {
-                waiting = false;
-                battery = droneConfig.batteryCapacity;
-                if (!stoppedByPlayer)
-                    SetSprite(movingSprite);
-            }
+                FinishWait();
         }
+
+        if (outOfBattery)
+            return;
 
         if (Input.GetMouseButtonDown(0) && !PointerOverUi() && ClickedThisDrone())
         {
-            if (!outOfBattery)
-                stoppedByPlayer = !stoppedByPlayer;
-
-            if (stoppedByPlayer)
-                SetSprite(selectedSprite);
-            else if (waiting)
-                SetSprite(rechargingSprite);
-            else
-                SetSprite(movingSprite);
+            stoppedByPlayer = !stoppedByPlayer;
+            body.WakeUp();
+            RefreshSprite();
         }
     }
 
     void FixedUpdate()
     {
-        if (route == null || waiting || stoppedByPlayer || outOfBattery)
+        if (route == null || waiting || waitingForStock || stoppedByPlayer || outOfBattery)
             return;
 
         int next = index + direction;
@@ -111,23 +146,97 @@ public class DroneController : MonoBehaviour
         index = pointIndex;
 
         if (index == route.points.Count - 1)
-        {
             direction = -1;
-            speed = droneConfig.speed;
-        }
         else if (index == 0)
-        {
             direction = 1;
-            speed = OutboundSpeed();
+
+        if (index == 0)
+        {
+            BeginProductionStop();
+            return;
         }
 
-        bool endpoint = index == 0 || index == route.points.Count - 1;
-        if (route.recharges[index] || endpoint)
+        if (index == route.points.Count - 1)
         {
-            waiting = true;
-            waitTimer = droneConfig.rechargeSeconds;
-            SetSprite(rechargingSprite);
+            StartWait(WaitKind.Unload);
+            return;
         }
+
+        if (route.recharges[index])
+            StartWait(WaitKind.Recharge);
+    }
+
+    void BeginProductionStop()
+    {
+        tookStock = false;
+        waitingForStock = false;
+
+        if (!carrying && route.origin.TryTake())
+        {
+            tookStock = true;
+            StartWait(WaitKind.Load);
+            return;
+        }
+
+        if (!carrying)
+        {
+            waitingForStock = true;
+            rechargeTimer = droneConfig.rechargeSeconds;
+            RefreshSprite();
+            return;
+        }
+
+        StartWait(WaitKind.Recharge);
+    }
+
+    void StartWait(WaitKind kind)
+    {
+        waitKind = kind;
+        waiting = true;
+        waitTimer = kind == WaitKind.Recharge
+            ? droneConfig.rechargeSeconds
+            : droneConfig.loadUnloadSeconds;
+        RefreshSprite();
+    }
+
+    void FinishWait()
+    {
+        waiting = false;
+        battery = droneConfig.batteryCapacity;
+
+        if (waitKind == WaitKind.Load)
+        {
+            carrying = true;
+            cargo = route.origin.resource;
+            speed = OutboundSpeed();
+        }
+        else if (waitKind == WaitKind.Unload)
+        {
+            if (carrying)
+                route.destination.Receive(cargo);
+            carrying = false;
+            speed = droneConfig.speed;
+        }
+
+        tookStock = false;
+        waitKind = WaitKind.None;
+        RefreshSprite();
+    }
+
+    void RefreshSprite()
+    {
+        if (outOfBattery)
+            SetSprite(damagedSprite);
+        else if (stoppedByPlayer)
+            SetSprite(selectedSprite);
+        else if (waitingForStock)
+            SetSprite(idleSprite);
+        else if (waiting)
+            SetSprite(rechargingSprite);
+        else if (carrying)
+            SetSprite(carryingSprite);
+        else
+            SetSprite(movingSprite);
     }
 
     float OutboundSpeed()
@@ -159,5 +268,22 @@ public class DroneController : MonoBehaviour
     void SetSprite(Sprite sprite)
     {
         spriteRenderer.sprite = sprite;
+    }
+
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (crashing)
+            return;
+
+        DroneController otherDrone = other.GetComponent<DroneController>();
+        if (otherDrone == null || otherDrone == this || otherDrone.Crashing)
+            return;
+
+        Collider2D mine = GetComponent<Collider2D>();
+        ColliderDistance2D gap = mine.Distance(other);
+        if (!gap.isOverlapped)
+            return;
+
+        DroneManager.Instance.Crash(this, otherDrone);
     }
 }

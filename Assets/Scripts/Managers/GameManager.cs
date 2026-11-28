@@ -12,6 +12,7 @@ public enum MatchState
 public class GameManager : MonoBehaviour
 {
     public LevelConfig levelConfig;
+    public DemandConfig demandConfig;
     public TextMeshProUGUI clockText;
     public int targetCityLevel = 3;
 
@@ -121,7 +122,7 @@ public class GameManager : MonoBehaviour
 
         foreach (CityMarker city in cities)
         {
-            if (city.level < targetCityLevel)
+            if (!city.IsComplete)
                 return false;
         }
 

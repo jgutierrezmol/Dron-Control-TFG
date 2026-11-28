@@ -1150,6 +1150,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pointId: coal
   resource: 1
+  stock: 0
 --- !u!58 &628713101
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -1266,6 +1267,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pointId: grain
   resource: 0
+  stock: 0
 --- !u!58 &757890029
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -1785,6 +1787,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pointId: cityB
   level: 1
+  level1Sprite: {fileID: 21300000, guid: a2dfee0fd8e442847bf7cdc99b2a2d42, type: 3}
+  level2Sprite: {fileID: 21300000, guid: ff86fb9284217ee449d3ecd3810e16d2, type: 3}
+  level3Sprite: {fileID: 21300000, guid: c99cd32f1f1906a4daecadd66da9ba12, type: 3}
+  grain: 0
+  coal: 0
 --- !u!58 &1252821117
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -2250,6 +2257,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   levelConfig: {fileID: 11400000, guid: d919f4ffbbd3d964db599b55c3809d01, type: 2}
+  demandConfig: {fileID: 11400000, guid: 5a2d2021df472db4f91f274b4a5185aa, type: 2}
   clockText: {fileID: 980989545}
   targetCityLevel: 3
 --- !u!4 &1493508507
@@ -2321,7 +2329,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1568055578}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -7, y: 5, z: 0}
+  m_LocalPosition: {x: -7.09, y: 4.95, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2394,6 +2402,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pointId: cityA
   level: 1
+  level1Sprite: {fileID: 21300000, guid: a2dfee0fd8e442847bf7cdc99b2a2d42, type: 3}
+  level2Sprite: {fileID: 21300000, guid: ff86fb9284217ee449d3ecd3810e16d2, type: 3}
+  level3Sprite: {fileID: 21300000, guid: c99cd32f1f1906a4daecadd66da9ba12, type: 3}
+  grain: 0
+  coal: 0
 --- !u!58 &1568055582
 CircleCollider2D:
   m_ObjectHideFlags: 0
