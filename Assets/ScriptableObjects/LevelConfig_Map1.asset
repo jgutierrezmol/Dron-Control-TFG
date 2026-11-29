@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e2d6f9657df4e740a8f3d633218e638, type: 3}
   m_Name: LevelConfig_Map1
   m_EditorClassIdentifier: 
-  levelDurationSeconds: 20
+  levelDurationSeconds: 480
   fiveDronesAt: 0.5
   fourDronesAt: 0.35
   threeDronesAt: 0.2
@@ -21,3 +21,5 @@ MonoBehaviour:
   droneUnlockCityLevel: 2
   maxStock: 3
   stockRegenSeconds: 4
+  grainPerLevel: 040000000600000008000000
+  coalPerLevel: 040000000600000008000000
