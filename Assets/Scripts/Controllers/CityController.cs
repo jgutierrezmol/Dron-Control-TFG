@@ -1,17 +1,27 @@
+using TMPro;
 using UnityEngine;
 
 public class CityController : MonoBehaviour
 {
     public string pointId;
     public int level = 1;
-    public Sprite level1Sprite;
-    public Sprite level2Sprite;
-    public Sprite level3Sprite;
+
+    [Header("Muntatge (prefab o fill de l'escena)")]
+    public GameObject level1Visual;
+    public GameObject level2Visual;
+    public GameObject level3Visual;
+
+    [Header("Indicadors")]
+    public SpriteRenderer grainIcon;
+    public TextMeshPro grainCount;
+    public SpriteRenderer coalIcon;
+    public TextMeshPro coalCount;
 
     [SerializeField] int grain;
     [SerializeField] int coal;
 
     SpriteRenderer spriteRenderer;
+    bool ready;
 
     public int Grain => grain;
     public int Coal => coal;
@@ -24,7 +34,45 @@ public class CityController : MonoBehaviour
     void Start()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+        level1Visual = Place(level1Visual);
+        level2Visual = Place(level2Visual);
+        level3Visual = Place(level3Visual);
+        StripColliders(level1Visual);
+        StripColliders(level2Visual);
+        StripColliders(level3Visual);
+        ready = true;
         ApplySprite();
+    }
+
+    void OnValidate()
+    {
+        level = Mathf.Clamp(level, 1, 3);
+        if (!ready)
+            return;
+
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.delayCall += ApplyFromInspector;
+#endif
+    }
+
+#if UNITY_EDITOR
+    void ApplyFromInspector()
+    {
+        if (this == null || !ready)
+            return;
+        ApplySprite();
+    }
+#endif
+
+    GameObject Place(GameObject visual)
+    {
+        if (visual == null || visual.scene.IsValid())
+            return visual;
+
+        GameObject instance = Instantiate(visual, transform);
+        instance.transform.localPosition = Vector3.zero;
+        instance.transform.localRotation = Quaternion.identity;
+        return instance;
     }
 
     public void Receive(ResourceKind kind)
@@ -59,15 +107,120 @@ public class CityController : MonoBehaviour
                 Debug.Log(pointId + " ha finalitzat el nivell 3");
             }
         }
+
+        RefreshBadges();
     }
 
     void ApplySprite()
     {
+        if (level1Visual != null || level2Visual != null || level3Visual != null)
+        {
+            if (level1Visual != null)
+                level1Visual.SetActive(level <= 1);
+            if (level2Visual != null)
+                level2Visual.SetActive(level == 2);
+            if (level3Visual != null)
+                level3Visual.SetActive(level >= 3);
+            if (spriteRenderer != null)
+                spriteRenderer.enabled = false;
+            FitCollider(ActiveVisual());
+        }
+
+        RefreshBadges();
+    }
+
+    void RefreshBadges()
+    {
+        if (!ready)
+            return;
+
+        SetIndicator(grainIcon, grainCount, (GrainNeed - grain).ToString() , GrainNeed - grain > 0);
+        SetIndicator(coalIcon, coalCount, (CoalNeed - coal).ToString() , CoalNeed - coal > 0);
+    }
+
+    void SetIndicator(SpriteRenderer icon, TextMeshPro label, string value, bool visible)
+    {
+        if (label != null)
+        {
+            label.enableWordWrapping = false;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.text = value;
+        }
+
+        Transform piece = icon != null ? icon.transform : label != null ? label.transform : null;
+        if (piece == null)
+            return;
+
+        GameObject root = piece.parent != null && piece.parent != transform
+            ? piece.parent.gameObject
+            : piece.gameObject;
+        root.SetActive(visible);
+    }
+
+    GameObject ActiveVisual()
+    {
         if (level <= 1)
-            spriteRenderer.sprite = level1Sprite;
-        else if (level == 2)
-            spriteRenderer.sprite = level2Sprite;
-        else
-            spriteRenderer.sprite = level3Sprite;
+            return level1Visual;
+        if (level == 2)
+            return level2Visual;
+        return level3Visual;
+    }
+
+    void StripColliders(GameObject visual)
+    {
+        if (visual == null)
+            return;
+
+        Collider2D[] colliders = visual.GetComponentsInChildren<Collider2D>(true);
+        for (int i = 0; i < colliders.Length; i++)
+            colliders[i].enabled = false;
+    }
+
+    void FitCollider(GameObject visual)
+    {
+        if (visual == null)
+            return;
+
+        SpriteRenderer[] renderers = visual.GetComponentsInChildren<SpriteRenderer>();
+        bool hasBounds = false;
+        Bounds world = new Bounds();
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (!renderers[i].enabled || renderers[i].sprite == null)
+                continue;
+            if (!hasBounds)
+            {
+                world = renderers[i].bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                world.Encapsulate(renderers[i].bounds);
+            }
+        }
+
+        if (!hasBounds)
+            return;
+
+        Vector3 scale = transform.lossyScale;
+        float scaleX = Mathf.Approximately(scale.x, 0f) ? 1f : Mathf.Abs(scale.x);
+        float scaleY = Mathf.Approximately(scale.y, 0f) ? 1f : Mathf.Abs(scale.y);
+        Vector2 center = transform.InverseTransformPoint(world.center);
+        Vector2 size = new Vector2(world.size.x / scaleX, world.size.y / scaleY);
+
+        BoxCollider2D box = GetComponent<BoxCollider2D>();
+        if (box != null)
+        {
+            box.offset = center;
+            box.size = size;
+            return;
+        }
+
+        CircleCollider2D circle = GetComponent<CircleCollider2D>();
+        if (circle == null)
+            return;
+
+        circle.offset = center;
+        circle.radius = 0.5f * Mathf.Max(size.x, size.y);
     }
 }

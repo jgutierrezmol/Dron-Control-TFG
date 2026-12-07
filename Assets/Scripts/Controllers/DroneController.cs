@@ -8,6 +8,8 @@ public class DroneController : MonoBehaviour
     public Sprite selectedSprite;
     public Sprite rechargingSprite;
     public Sprite damagedSprite;
+    public Sprite carryingSprite;
+    public Transform batteryFill;
 
     RouteData route;
     Rigidbody2D body;
@@ -17,11 +19,10 @@ public class DroneController : MonoBehaviour
     [SerializeField] float battery;
     float speed;
     float waitTimer;
+    float batteryFullWidth;
     bool waiting;
     bool stoppedByPlayer;
     bool outOfBattery;
-
-    public Sprite carryingSprite;
 
     enum WaitKind
     {
@@ -38,6 +39,7 @@ public class DroneController : MonoBehaviour
     float rechargeTimer;
     
     bool crashing;
+    RechargeController chargingAt;
 
     public bool Crashing => crashing;
 
@@ -49,6 +51,8 @@ public class DroneController : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        if (batteryFill != null)
+            batteryFullWidth = batteryFill.localScale.x;
     }
 
     public void Begin(RouteData data)
@@ -67,6 +71,7 @@ public class DroneController : MonoBehaviour
         transform.position = data.points[0];
         body.position = data.points[0];
         BeginProductionStop();
+        RefreshBattery();
     }
 
     void Update()
@@ -93,9 +98,7 @@ public class DroneController : MonoBehaviour
                 FinishWait();
         }
 
-        if (outOfBattery)
-            return;
-
+        RefreshBattery();
     }
 
     void FixedUpdate()
@@ -152,7 +155,25 @@ public class DroneController : MonoBehaviour
         }
 
         if (route.recharges[index])
+        {
+            chargingAt = StationHere();
+            if (chargingAt != null)
+                chargingAt.SetOccupied(true);
             StartWait(WaitKind.Recharge);
+        }
+    }
+
+    RechargeController StationHere()
+    {
+        Collider2D[] hits = Physics2D.OverlapPointAll(transform.position);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            RechargeController station = hits[i].GetComponent<RechargeController>();
+            if (station != null)
+                return station;
+        }
+
+        return null;
     }
 
     void BeginProductionStop()
@@ -195,6 +216,12 @@ public class DroneController : MonoBehaviour
 
     void FinishWait()
     {
+        if (waitKind == WaitKind.Recharge && chargingAt != null)
+        {
+            chargingAt.SetOccupied(false);
+            chargingAt = null;
+        }
+
         waiting = false;
         battery = droneConfig.batteryCapacity;
 
@@ -232,6 +259,17 @@ public class DroneController : MonoBehaviour
             SetSprite(movingSprite);
     }
 
+    void RefreshBattery()
+    {
+        if (batteryFill == null || droneConfig.batteryCapacity <= 0f)
+            return;
+
+        float fraction = Mathf.Clamp01(battery / droneConfig.batteryCapacity);
+        Vector3 scale = batteryFill.localScale;
+        scale.x = batteryFullWidth * fraction;
+        batteryFill.localScale = scale;
+    }
+
     float OutboundSpeed()
     {
         CityController[] cities = FindObjectsOfType<CityController>();
@@ -247,6 +285,12 @@ public class DroneController : MonoBehaviour
     void SetSprite(Sprite sprite)
     {
         spriteRenderer.sprite = sprite;
+    }
+
+    void OnDestroy()
+    {
+        if (chargingAt != null)
+            chargingAt.SetOccupied(false);
     }
 
     void OnTriggerEnter2D(Collider2D other)

@@ -28,8 +28,6 @@ public class InterfaceManager : MonoBehaviour
     public bool MenuOpen => matchMenu.activeSelf;
 
     DroneController selectedDrone;
-    CityController selectedCity;
-    ProductionController selectedProduction;
     bool endShown;
 
     void Awake()
@@ -228,35 +226,6 @@ public class InterfaceManager : MonoBehaviour
             if (Vector2.Distance(world, drones[i].transform.position) <= 0.71f)
             {
                 selectedDrone = drones[i];
-                selectedCity = null;
-                selectedProduction = null;
-                infoPanel.SetActive(true);
-                return;
-            }
-        }
-
-        Collider2D[] hits = Physics2D.OverlapPointAll(world);
-        for (int i = 0; i < hits.Length; i++)
-        {
-            CityController city = hits[i].GetComponent<CityController>();
-            if (city != null)
-            {
-                selectedCity = city;
-                selectedDrone = null;
-                selectedProduction = null;
-                infoPanel.SetActive(true);
-                return;
-            }
-        }
-
-        for (int i = 0; i < hits.Length; i++)
-        {
-            ProductionController production = hits[i].GetComponent<ProductionController>();
-            if (production != null)
-            {
-                selectedProduction = production;
-                selectedDrone = null;
-                selectedCity = null;
                 infoPanel.SetActive(true);
                 return;
             }
@@ -280,8 +249,6 @@ public class InterfaceManager : MonoBehaviour
         }
 
         selectedDrone = drones[index];
-        selectedCity = null;
-        selectedProduction = null;
         infoPanel.SetActive(true);
     }
 
@@ -300,22 +267,6 @@ public class InterfaceManager : MonoBehaviour
         }
 
         stopButton.gameObject.SetActive(false);
-
-        if (selectedCity != null)
-        {
-            string name = selectedCity.pointId == "cityB" ? "Ciutat B" : "Ciutat A";
-            infoText.text = name
-                + "\nNivell " + selectedCity.level
-                + "\nGra " + selectedCity.Grain + "/" + selectedCity.GrainNeed
-                + "\nCarbó " + selectedCity.Coal + "/" + selectedCity.CoalNeed;
-            return;
-        }
-
-        if (selectedProduction != null)
-        {
-            string name = selectedProduction.resource == ResourceKind.Coal ? "Carbó" : "Gra";
-            infoText.text = name + "\nEstoc " + selectedProduction.Stock + "/3";
-        }
     }
 
     bool PointerOverUi()

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public enum ResourceKind
@@ -11,15 +12,18 @@ public class ProductionController : MonoBehaviour
 {
     public string pointId;
     public ResourceKind resource;
+    public SpriteRenderer stockIcon;
+    public TextMeshPro stockCount;
 
     [SerializeField] int stock;
     float regenTimer;
-    
+
     public int Stock => stock;
     void Start()
     {
         stock = GameManager.Instance.levelConfig.maxStock;
         regenTimer = 0f;
+        RefreshBadge();
     }
 
     void Update()
@@ -37,6 +41,8 @@ public class ProductionController : MonoBehaviour
             regenTimer = 0f;
             stock++;
         }
+
+        RefreshBadge();
     }
 
     public bool TryTake()
@@ -45,6 +51,17 @@ public class ProductionController : MonoBehaviour
             return false;
 
         stock--;
+        RefreshBadge();
         return true;
+    }
+
+    void RefreshBadge()
+    {
+        if (stockCount == null)
+            return;
+
+        int maxStock = GameManager.Instance.levelConfig.maxStock;
+        stockCount.text = stock + "/" + maxStock;
+        
     }
 }

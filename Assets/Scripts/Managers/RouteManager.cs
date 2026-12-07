@@ -103,7 +103,7 @@ public class RouteManager : MonoBehaviour
 
             ProductionController production = FindProduction(world);
             if (production != null)
-                StartDraft(production);
+                StartDraft(production, world);
             return;
         }
 
@@ -123,7 +123,7 @@ public class RouteManager : MonoBehaviour
         CityController city = FindCity(world);
         if (city != null)
         {
-            TryConfirm(city);
+            TryConfirm(city, world);
             return;
         }
         TryAddDraftPoint(world, false);
@@ -146,19 +146,19 @@ public class RouteManager : MonoBehaviour
         draftRecharge.RemoveAt(draftRecharge.Count - 1);
     }
 
-    void StartDraft(ProductionController production)
-    {
+    void StartDraft(ProductionController production, Vector3 world)
+    { 
         ClearDraft();
         selected = -1;
         building = true;
         draftOrigin = production;
-        draftPoints.Add(production.transform.position);
-        draftRecharge.Add(false);
+        draftPoints.Add(world);
+        draftRecharge.Add(false); 
     }
 
-    void TryConfirm(CityController city)
+    void TryConfirm(CityController city, Vector3 world)
     {
-        draftPoints.Add(city.transform.position);
+        draftPoints.Add(world);
         draftRecharge.Add(false);
 
         if (!IsRouteValid(draftPoints, draftRecharge))
@@ -288,15 +288,10 @@ public class RouteManager : MonoBehaviour
         bool recharge = false;
 
         RechargeController station = FindStation(world);
-        CityController city = FindCity(world);
         if (station != null)
         {
             extra = station.transform.position;
             recharge = true;
-        }
-        else if (city != null)
-        {
-            extra = city.transform.position;
         }
 
         if (Vector3.Distance(extra, show[show.Count - 1]) > 0.05f)
@@ -308,7 +303,7 @@ public class RouteManager : MonoBehaviour
         preview.gameObject.SetActive(true);
         Color color = IsRouteValid(show, flags)
             ? new Color(1f, 1f, 1f, 0.45f)
-            : new Color(1f, 0.15f, 0.15f, 0.45f);
+            : new Color(1f, 0.15f, 0.15f, 0.45f); 
         ApplyLine(preview, show, color);
     }
 
