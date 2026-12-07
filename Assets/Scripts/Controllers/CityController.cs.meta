@@ -3,7 +3,10 @@ guid: 16f7709d36da87b42ade942a4d3d5c12
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - level1Sprite: {instanceID: 0}
+  - level2Sprite: {instanceID: 0}
+  - level3Sprite: {instanceID: 0}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 
