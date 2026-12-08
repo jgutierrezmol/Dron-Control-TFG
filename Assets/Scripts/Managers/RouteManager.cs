@@ -489,7 +489,7 @@ public class RouteManager : MonoBehaviour
         DroneController[] drones = FindObjectsOfType<DroneController>();
         for (int i = 0; i < drones.Length; i++)
         {
-            if (Vector2.Distance(world, drones[i].transform.position) <= 0.71f)
+            if (drones[i].BlocksClick(world))
                 return true;
         }
 

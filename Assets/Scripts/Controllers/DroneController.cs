@@ -10,6 +10,7 @@ public class DroneController : MonoBehaviour
     public Sprite damagedSprite;
     public Sprite carryingSprite;
     public Transform batteryFill;
+    public GameObject droneBox;
 
     RouteData route;
     Rigidbody2D body;
@@ -42,6 +43,7 @@ public class DroneController : MonoBehaviour
     RechargeController chargingAt;
 
     public bool Crashing => crashing;
+    public bool OutOfBattery => outOfBattery;
 
     public float Battery => battery;
     public bool IsStopped => stoppedByPlayer;
@@ -66,6 +68,8 @@ public class DroneController : MonoBehaviour
         stoppedByPlayer = false;
         outOfBattery = false;
         carrying = false;
+        if (droneBox != null)
+            droneBox.SetActive(false);
         waitingForStock = false;
         waitKind = WaitKind.None;
         transform.position = data.points[0];
@@ -127,10 +131,39 @@ public class DroneController : MonoBehaviour
         }
 
         if (battery < 0f)
+            FailOutOfBattery();
+    }
+
+    void FailOutOfBattery()
+    {
+        if (outOfBattery || crashing)
+            return;
+
+        outOfBattery = true;
+        stoppedByPlayer = false;
+        waiting = false;
+        waitingForStock = false;
+        SetSprite(damagedSprite);
+
+        if (droneBox != null)
+            droneBox.SetActive(false);
+        if (batteryFill != null)
         {
-            outOfBattery = true;
-            SetSprite(damagedSprite);
+            Transform root = batteryFill.parent != null ? batteryFill.parent : batteryFill;
+            root.gameObject.SetActive(false);
         }
+
+        if (chargingAt != null)
+        {
+            chargingAt.SetOccupied(false);
+            chargingAt = null;
+        }
+
+        Collider2D[] colliders = GetComponentsInChildren<Collider2D>();
+        for (int i = 0; i < colliders.Length; i++)
+            colliders[i].enabled = false;
+
+        DroneManager.Instance.BatteryFail(this);
     }
 
     void Arrive(int pointIndex)
@@ -238,6 +271,9 @@ public class DroneController : MonoBehaviour
             carrying = false;
             speed = droneConfig.speed;
         }
+        
+        if (droneBox != null)
+            droneBox.SetActive(carrying);
 
         waitKind = WaitKind.None;
         RefreshSprite();
@@ -295,11 +331,11 @@ public class DroneController : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (crashing)
+        if (crashing || outOfBattery)
             return;
 
         DroneController otherDrone = other.GetComponent<DroneController>();
-        if (otherDrone == null || otherDrone == this || otherDrone.Crashing)
+        if (otherDrone == null || otherDrone == this || otherDrone.Crashing || otherDrone.OutOfBattery)
             return;
 
         Collider2D mine = GetComponent<Collider2D>();
@@ -313,6 +349,23 @@ public class DroneController : MonoBehaviour
     {
         crashing = true;
     }
+
+    public bool BlocksClick(Vector3 world)
+    {
+        if (outOfBattery)
+            return false;
+        return HitsBody(world);
+    }
+
+    public bool HandleClick(Vector3 world)
+    {
+        if (outOfBattery || !HitsBody(world))
+            return false;
+
+        ToggleStop();
+        return true;
+    }
+
     public void ToggleStop()
     {
         if (outOfBattery || crashing)
@@ -329,21 +382,8 @@ public class DroneController : MonoBehaviour
         RefreshSprite();
     }
 
-    public string Status()
+    bool HitsBody(Vector3 world)
     {
-        if (stoppedByPlayer)
-            return "Aturat";
-        if (waitingForStock)
-            return "Esperant estoc";
-        if (waiting && waitKind == WaitKind.Load)
-            return "Carregant";
-        if (waiting && waitKind == WaitKind.Unload)
-            return "Descarregant";
-        if (waiting)
-            return "Recarregant";
-        if (carrying)
-            return "En vol amb càrrega";
-        return "En vol";
+        return Vector2.Distance(world, transform.position) <= 0.71f;
     }
-
 }

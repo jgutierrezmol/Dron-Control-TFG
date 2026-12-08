@@ -20,6 +20,6 @@ MonoBehaviour:
   startingDrones: 2
   droneUnlockCityLevel: 2
   maxStock: 3
-  stockRegenSeconds: 4
+  stockRegenSeconds: 10
   grainPerLevel: 040000000600000008000000
   coalPerLevel: 040000000600000008000000

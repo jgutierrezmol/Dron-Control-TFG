@@ -15,10 +15,6 @@ public class InterfaceManager : MonoBehaviour
     public Sprite repairingSprite;
     public Sprite flyingSprite;
     public Sprite stoppedSprite;
-    public GameObject infoPanel;
-    public TextMeshProUGUI infoText;
-    public Button stopButton;
-    public TextMeshProUGUI stopLabel;
 
     public GameObject matchMenu;
     public TextMeshProUGUI title;
@@ -27,7 +23,6 @@ public class InterfaceManager : MonoBehaviour
 
     public bool MenuOpen => matchMenu.activeSelf;
 
-    DroneController selectedDrone;
     bool endShown;
 
     void Awake()
@@ -37,9 +32,7 @@ public class InterfaceManager : MonoBehaviour
 
     void Start()
     {
-        infoPanel.SetActive(false);
         matchMenu.SetActive(false);
-        stopButton.onClick.AddListener(ToggleSelected);
     }
 
     void Update()
@@ -61,15 +54,9 @@ public class InterfaceManager : MonoBehaviour
 
         if (!MenuOpen && state != MatchState.Victory && state != MatchState.Defeat)
         {
-            if (Input.GetKeyDown(KeyCode.S))
-                ToggleSelected();
-            if (Input.GetKeyDown(KeyCode.Tab))
-                CycleDrone();
             if (Input.GetMouseButtonDown(0) && !PointerOverUi())
-                SelectFromWorld();
+                HandleDroneClick();
         }
-
-        RefreshInfo();
     }
 
     void OnEscape()
@@ -99,7 +86,7 @@ public class InterfaceManager : MonoBehaviour
         matchMenu.SetActive(true);
     }
 
-    public void Follow() 
+    public void Follow()
     {
         matchMenu.SetActive(false);
         GameManager.Instance.Follow();
@@ -117,18 +104,8 @@ public class InterfaceManager : MonoBehaviour
         SceneManager.LoadScene("MainTitle");
     }
 
-    public void ToggleSelected()
-    {
-        if (selectedDrone == null)
-            return;
-
-        selectedDrone.ToggleStop();
-        RefreshInfo();
-    }
-
     void ShowEnd(MatchState state)
     {
-        infoPanel.SetActive(false);
         seguirButton.SetActive(false);
         HideScores();
         matchMenu.SetActive(true);
@@ -167,6 +144,8 @@ public class InterfaceManager : MonoBehaviour
         int aturats = 0;
         for (int i = 0; i < drones.Length; i++)
         {
+            if (drones[i].OutOfBattery)
+                continue;
             if (drones[i].IsStopped)
                 aturats++;
             else
@@ -217,56 +196,15 @@ public class InterfaceManager : MonoBehaviour
         }
     }
 
-    void SelectFromWorld()
+    void HandleDroneClick()
     {
         Vector3 world = MouseWorld();
         DroneController[] drones = FindObjectsOfType<DroneController>();
         for (int i = 0; i < drones.Length; i++)
         {
-            if (Vector2.Distance(world, drones[i].transform.position) <= 0.71f)
-            {
-                selectedDrone = drones[i];
-                infoPanel.SetActive(true);
+            if (drones[i].HandleClick(world))
                 return;
-            }
         }
-    }
-
-    void CycleDrone()
-    {
-        DroneController[] drones = FindObjectsOfType<DroneController>();
-        if (drones.Length == 0)
-            return;
-
-        int index = 0;
-        for (int i = 0; i < drones.Length; i++)
-        {
-            if (drones[i] == selectedDrone)
-            {
-                index = (i + 1) % drones.Length;
-                break;
-            }
-        }
-
-        selectedDrone = drones[index];
-        infoPanel.SetActive(true);
-    }
-
-    void RefreshInfo()
-    {
-        if (!infoPanel.activeSelf)
-            return;
-
-        if (selectedDrone != null)
-        {
-            int percent = Mathf.CeilToInt(selectedDrone.Battery);
-            infoText.text = "Dron\nBateria " + percent + "\n" + selectedDrone.Status();
-            stopButton.gameObject.SetActive(true);
-            stopLabel.text = selectedDrone.IsStopped ? "Reprèn" : "Atura";
-            return;
-        }
-
-        stopButton.gameObject.SetActive(false);
     }
 
     bool PointerOverUi()

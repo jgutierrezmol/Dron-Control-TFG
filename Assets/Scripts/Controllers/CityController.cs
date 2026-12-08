@@ -31,7 +31,7 @@ public class CityController : MonoBehaviour
 
     public bool IsComplete { get; private set; }
 
-    void Start()
+    void Start() 
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
         level1Visual = Place(level1Visual);

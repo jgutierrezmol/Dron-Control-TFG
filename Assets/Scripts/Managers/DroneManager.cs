@@ -90,6 +90,32 @@ public class DroneManager : MonoBehaviour
         Debug.Log("Col·lisió");
     }
 
+    public void BatteryFail(DroneController drone)
+    {
+        if (drone == null || drone.Crashing)
+            return;
+
+        StartCoroutine(BatteryFailRoutine(drone));
+    }
+
+    IEnumerator BatteryFailRoutine(DroneController drone)
+    {
+        float repairSeconds = drone.droneConfig.repairSeconds;
+        drone.MarkCrashing();
+        RouteManager.Instance.RemoveRouteOf(drone);
+        Repairing++;
+        AudioManager.RepairStart();
+        yield return new WaitForSeconds(1f);
+        if (drone != null)
+            Destroy(drone.gameObject);
+        yield return new WaitForSeconds(repairSeconds);
+        Repairing--;
+        Release();
+        if (Repairing == 0)
+            AudioManager.RepairEnd();
+        Debug.Log("Dron sense bateria");
+    }
+
     IEnumerator RepairOne(float seconds)
     {
         Repairing++;
