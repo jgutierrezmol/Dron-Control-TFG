@@ -4090,7 +4090,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pointId: cityB
-  level: 2
+  level: 1
   level1Visual: {fileID: 8007603566542706103, guid: 6ee5cc8dedf9faa4983e1c260fa3675c, type: 3}
   level2Visual: {fileID: 8007603566542706103, guid: a2241495ac634dc4d82d84a0e489b409, type: 3}
   level3Visual: {fileID: 8007603566542706103, guid: 4d3b0a904fe39e64eb5de11efeee5a7f, type: 3}
