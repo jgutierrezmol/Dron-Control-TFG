@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class DroneController : MonoBehaviour
@@ -24,6 +25,23 @@ public class DroneController : MonoBehaviour
     bool waiting;
     bool stoppedByPlayer;
     bool outOfBattery;
+
+    public Sprite[] crashSprites;
+    public float crashDuration = 0.8f;
+    public Sprite[] walkSprites;
+    public float walkFrameSeconds = 0.12f;
+    public Vector3[] walkBoxOffsets;
+    public Sprite[] idleSprites;
+    public float idleFrameSeconds = 0.15f;
+    public Sprite[] landingSprites;
+    public float landingFrameSeconds = 0.05f;
+
+    int walkFrame;
+    float walkTimer;
+    int idleFrame;
+    float idleTimer;
+    Vector3 boxBaseLocalPos;
+    bool animatingLanding;
 
     enum WaitKind
     {
@@ -55,6 +73,8 @@ public class DroneController : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (batteryFill != null)
             batteryFullWidth = batteryFill.localScale.x;
+        if (droneBox != null)
+            boxBaseLocalPos = droneBox.transform.localPosition;
     }
 
     public void Begin(RouteData data)
@@ -72,16 +92,28 @@ public class DroneController : MonoBehaviour
             droneBox.SetActive(false);
         waitingForStock = false;
         waitKind = WaitKind.None;
+        animatingLanding = false;
+        walkFrame = 0;
+        walkTimer = 0f;
+        idleFrame = 0;
+        idleTimer = 0f;
         transform.position = data.points[0];
         body.position = data.points[0];
+        SetGroundedSprite();
         BeginProductionStop();
         RefreshBattery();
     }
 
     void Update()
     {
-        if (route == null)
+        if (route == null || crashing)
             return;
+
+        if (animatingLanding)
+        {
+            RefreshBattery();
+            return;
+        }
 
         if (waitingForStock && !stoppedByPlayer)
         {
@@ -102,15 +134,108 @@ public class DroneController : MonoBehaviour
                 FinishWait();
         }
 
+        if (IsFlying())
+            AdvanceWalkAnimation();
+        else if (IsIdling())
+            AdvanceIdleAnimation();
+
         RefreshBattery();
+    }
+
+    bool IsFlying()
+    {
+        return !waiting && !waitingForStock && !stoppedByPlayer && !outOfBattery && !crashing && !animatingLanding;
+    }
+
+    bool IsIdling()
+    {
+        if (stoppedByPlayer || outOfBattery || crashing || animatingLanding)
+            return false;
+        return waiting && waitKind == WaitKind.Recharge;
+    }
+
+    bool IsGroundedStop()
+    {
+        if (animatingLanding || crashing || outOfBattery)
+            return false;
+        if (waitingForStock)
+            return true;
+        return waiting && (waitKind == WaitKind.Load || waitKind == WaitKind.Unload);
+    }
+
+    void ShowBox(bool visible)
+    {
+        if (droneBox == null)
+            return;
+        droneBox.SetActive(visible);
+        if (visible)
+            droneBox.transform.localPosition = boxBaseLocalPos;
+    }
+
+    void SetGroundedSprite()
+    {
+        if (landingSprites != null && landingSprites.Length > 0)
+            SetSprite(landingSprites[landingSprites.Length - 1]);
+        else
+            SetSprite(idleSprite);
+    }
+
+    void AdvanceWalkAnimation()
+    {
+        if (walkSprites == null || walkSprites.Length == 0)
+        {
+            SetSprite(carrying ? carryingSprite : movingSprite);
+            return;
+        }
+
+        walkTimer += Time.deltaTime;
+        if (walkTimer < walkFrameSeconds)
+            return;
+
+        walkTimer -= walkFrameSeconds;
+        walkFrame = (walkFrame + 1) % walkSprites.Length;
+        SetSprite(walkSprites[walkFrame]);
+        ApplyWalkBoxOffset();
+    }
+
+    void AdvanceIdleAnimation()
+    {
+        if (idleSprites == null || idleSprites.Length == 0)
+        {
+            SetSprite(idleSprite);
+            return;
+        }
+
+        idleTimer += Time.deltaTime;
+        if (idleTimer < idleFrameSeconds)
+            return;
+
+        idleTimer -= idleFrameSeconds;
+        idleFrame = (idleFrame + 1) % idleSprites.Length;
+        SetSprite(idleSprites[idleFrame]);
+    }
+
+    void ApplyWalkBoxOffset()
+    {
+        if (droneBox == null || !droneBox.activeSelf)
+            return;
+
+        Vector3 offset = Vector3.zero;
+        if (walkBoxOffsets != null && walkBoxOffsets.Length > 0)
+            offset = walkBoxOffsets[walkFrame % walkBoxOffsets.Length];
+
+        droneBox.transform.localPosition = boxBaseLocalPos + offset;
     }
 
     void FixedUpdate()
     {
-        if (route == null || waiting || waitingForStock || stoppedByPlayer || outOfBattery)
+        if (route == null || waiting || waitingForStock || stoppedByPlayer || outOfBattery || crashing || animatingLanding)
             return;
 
         int next = index + direction;
+        if (next < 0 || next >= route.points.Count)
+            return;
+
         Vector3 target = route.points[next];
         Vector3 current = body.position;
         float distance = Vector2.Distance(current, target);
@@ -140,29 +265,6 @@ public class DroneController : MonoBehaviour
             return;
 
         outOfBattery = true;
-        stoppedByPlayer = false;
-        waiting = false;
-        waitingForStock = false;
-        SetSprite(damagedSprite);
-
-        if (droneBox != null)
-            droneBox.SetActive(false);
-        if (batteryFill != null)
-        {
-            Transform root = batteryFill.parent != null ? batteryFill.parent : batteryFill;
-            root.gameObject.SetActive(false);
-        }
-
-        if (chargingAt != null)
-        {
-            chargingAt.SetOccupied(false);
-            chargingAt = null;
-        }
-
-        Collider2D[] colliders = GetComponentsInChildren<Collider2D>();
-        for (int i = 0; i < colliders.Length; i++)
-            colliders[i].enabled = false;
-
         DroneManager.Instance.BatteryFail(this);
     }
 
@@ -177,13 +279,13 @@ public class DroneController : MonoBehaviour
 
         if (index == 0)
         {
-            BeginProductionStop();
+            StartCoroutine(LandThenProduction());
             return;
         }
 
         if (index == route.points.Count - 1)
         {
-            StartWait(WaitKind.Unload);
+            StartCoroutine(LandThenWait(WaitKind.Unload));
             return;
         }
 
@@ -194,6 +296,52 @@ public class DroneController : MonoBehaviour
                 chargingAt.SetOccupied(true);
             StartWait(WaitKind.Recharge);
         }
+    }
+
+    IEnumerator LandThenProduction()
+    {
+        yield return PlayLandingSequence(false);
+        BeginProductionStop();
+    }
+
+    IEnumerator LandThenWait(WaitKind kind)
+    {
+        yield return PlayLandingSequence(false);
+        StartWait(kind);
+    }
+
+    IEnumerator PlayLandingSequence(bool takeOff)
+    {
+        if (landingSprites == null || landingSprites.Length == 0)
+            yield break;
+
+        animatingLanding = true;
+        if (takeOff)
+        {
+            for (int i = landingSprites.Length - 1; i >= 0; i--)
+            {
+                SetSprite(landingSprites[i]);
+                yield return new WaitForSeconds(landingFrameSeconds);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < landingSprites.Length; i++)
+            {
+                SetSprite(landingSprites[i]);
+                yield return new WaitForSeconds(landingFrameSeconds);
+            }
+        }
+
+        animatingLanding = false;
+    }
+
+    IEnumerator TakeOffThenFly()
+    {
+        yield return PlayLandingSequence(true);
+        RefreshSprite();
+        if (carrying)
+            ApplyWalkBoxOffset();
     }
 
     RechargeController StationHere()
@@ -237,19 +385,36 @@ public class DroneController : MonoBehaviour
         waitTimer = kind == WaitKind.Recharge
             ? droneConfig.rechargeSeconds
             : droneConfig.loadUnloadSeconds;
-        RefreshSprite();
 
         if (kind == WaitKind.Load)
+        {
+            carrying = true;
+            cargo = route.origin.resource;
+            ShowBox(true);
             AudioManager.Load();
+        }
         else if (kind == WaitKind.Unload)
+        {
+            if (carrying)
+                route.destination.Receive(cargo);
+            carrying = false;
+            ShowBox(false);
             AudioManager.Unload();
+        }
         else
             AudioManager.Recharge();
+
+        RefreshSprite();
     }
 
     void FinishWait()
     {
-        if (waitKind == WaitKind.Recharge && chargingAt != null)
+        if (animatingLanding)
+            return;
+
+        WaitKind done = waitKind;
+
+        if (done == WaitKind.Recharge && chargingAt != null)
         {
             chargingAt.SetOccupied(false);
             chargingAt = null;
@@ -258,37 +423,48 @@ public class DroneController : MonoBehaviour
         waiting = false;
         battery = droneConfig.batteryCapacity;
 
-        if (waitKind == WaitKind.Load)
-        {
-            carrying = true;
-            cargo = route.origin.resource;
+        if (done == WaitKind.Load)
             speed = OutboundSpeed();
-        }
-        else if (waitKind == WaitKind.Unload)
-        {
-            if (carrying)
-                route.destination.Receive(cargo);
-            carrying = false;
+        else if (done == WaitKind.Unload)
             speed = droneConfig.speed;
-        }
-        
-        if (droneBox != null)
-            droneBox.SetActive(carrying);
 
         waitKind = WaitKind.None;
-        RefreshSprite();
+
+        if (done == WaitKind.Recharge)
+        {
+            RefreshSprite();
+            if (carrying)
+                ApplyWalkBoxOffset();
+            return;
+        }
+
+        StartCoroutine(TakeOffThenFly());
     }
 
     void RefreshSprite()
     {
+        if (animatingLanding)
+            return;
         if (outOfBattery)
             SetSprite(damagedSprite);
         else if (stoppedByPlayer)
             SetSprite(selectedSprite);
-        else if (waitingForStock)
-            SetSprite(idleSprite);
+        else if (IsGroundedStop())
+            SetGroundedSprite();
+        else if (IsIdling())
+        {
+            if (idleSprites != null && idleSprites.Length > 0)
+                SetSprite(idleSprites[idleFrame % idleSprites.Length]);
+            else
+                SetSprite(idleSprite);
+        }
         else if (waiting)
             SetSprite(rechargingSprite);
+        else if (walkSprites != null && walkSprites.Length > 0)
+        {
+            SetSprite(walkSprites[walkFrame % walkSprites.Length]);
+            ApplyWalkBoxOffset();
+        }
         else if (carrying)
             SetSprite(carryingSprite);
         else
@@ -345,6 +521,52 @@ public class DroneController : MonoBehaviour
 
         DroneManager.Instance.Crash(this, otherDrone);
     }
+
+    public IEnumerator PlayCrashAnimation()
+    {
+        MarkCrashing();
+        waiting = false;
+        waitingForStock = false;
+        stoppedByPlayer = false;
+        route = null;
+
+        if (droneBox != null)
+            droneBox.SetActive(false);
+        if (batteryFill != null)
+        {
+            Transform root = batteryFill.parent != null ? batteryFill.parent : batteryFill;
+            root.gameObject.SetActive(false);
+        }
+
+        if (chargingAt != null)
+        {
+            chargingAt.SetOccupied(false);
+            chargingAt = null;
+        }
+
+        Collider2D[] colliders = GetComponentsInChildren<Collider2D>();
+        for (int i = 0; i < colliders.Length; i++)
+            colliders[i].enabled = false;
+
+        if (crashSprites == null || crashSprites.Length == 0)
+        {
+            SetSprite(damagedSprite);
+            yield return new WaitForSeconds(crashDuration);
+            yield break;
+        }
+
+        float t = 0f;
+        while (t < crashDuration)
+        {
+            t += Time.deltaTime;
+            int frame = Mathf.Min(
+                crashSprites.Length - 1,
+                Mathf.FloorToInt((t / crashDuration) * crashSprites.Length));
+            SetSprite(crashSprites[frame]);
+            yield return null;
+        }
+    }
+
     public void MarkCrashing()
     {
         crashing = true;
@@ -352,14 +574,14 @@ public class DroneController : MonoBehaviour
 
     public bool BlocksClick(Vector3 world)
     {
-        if (outOfBattery)
+        if (outOfBattery || crashing || animatingLanding)
             return false;
         return HitsBody(world);
     }
 
     public bool HandleClick(Vector3 world)
     {
-        if (outOfBattery || !HitsBody(world))
+        if (outOfBattery || crashing || animatingLanding || !HitsBody(world))
             return false;
 
         ToggleStop();
@@ -368,7 +590,7 @@ public class DroneController : MonoBehaviour
 
     public void ToggleStop()
     {
-        if (outOfBattery || crashing)
+        if (outOfBattery || crashing || animatingLanding)
             return;
 
         stoppedByPlayer = !stoppedByPlayer;

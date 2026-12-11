@@ -72,7 +72,7 @@ public class DroneManager : MonoBehaviour
     }
 
     public void Crash(DroneController a, DroneController b)
-    {
+    { 
         if (a.Crashing || b.Crashing)
             return;
 
@@ -81,14 +81,22 @@ public class DroneManager : MonoBehaviour
         b.MarkCrashing();
         RouteManager.Instance.RemoveRouteOf(a);
         RouteManager.Instance.RemoveRouteOf(b);
-        Destroy(a.gameObject);
-        Destroy(b.gameObject);
-        StartCoroutine(RepairOne(seconds));
-        StartCoroutine(RepairOne(seconds));
         AudioManager.Crash();
         AudioManager.RepairStart();
+        StartCoroutine(CrashRoutine(a, seconds));
+        StartCoroutine(CrashRoutine(b, seconds));
         Debug.Log("Col·lisió");
     }
+
+    IEnumerator CrashRoutine(DroneController drone, float repairSeconds)
+    {
+        if (drone != null)
+            yield return drone.StartCoroutine(drone.PlayCrashAnimation());
+        if (drone != null)
+            Destroy(drone.gameObject);
+        yield return RepairOne(repairSeconds);
+    }
+
 
     public void BatteryFail(DroneController drone)
     {
@@ -101,21 +109,16 @@ public class DroneManager : MonoBehaviour
     IEnumerator BatteryFailRoutine(DroneController drone)
     {
         float repairSeconds = drone.droneConfig.repairSeconds;
-        drone.MarkCrashing();
         RouteManager.Instance.RemoveRouteOf(drone);
-        Repairing++;
         AudioManager.RepairStart();
-        yield return new WaitForSeconds(1f);
         if (drone != null)
+            yield return drone.StartCoroutine(drone.PlayCrashAnimation());
+        if (drone != null) 
             Destroy(drone.gameObject);
-        yield return new WaitForSeconds(repairSeconds);
-        Repairing--;
-        Release();
-        if (Repairing == 0)
-            AudioManager.RepairEnd();
+        yield return RepairOne(repairSeconds);
         Debug.Log("Dron sense bateria");
-    }
-
+    }  
+     
     IEnumerator RepairOne(float seconds)
     {
         Repairing++;

@@ -110,7 +110,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &5173367881465872307
 Transform:
   m_ObjectHideFlags: 0
@@ -275,6 +275,49 @@ MonoBehaviour:
   batteryFill: {fileID: 7348005473125818511}
   droneBox: {fileID: 3414964909151308299}
   battery: 0
+  crashSprites:
+  - {fileID: -598156999, guid: c491e5d8bc517d841b49d28b5e67a372, type: 3}
+  - {fileID: -35644882, guid: c491e5d8bc517d841b49d28b5e67a372, type: 3}
+  - {fileID: 1889108936, guid: c491e5d8bc517d841b49d28b5e67a372, type: 3}
+  - {fileID: 2097734476, guid: c491e5d8bc517d841b49d28b5e67a372, type: 3}
+  - {fileID: -1236683637, guid: c491e5d8bc517d841b49d28b5e67a372, type: 3}
+  - {fileID: -825101499, guid: c491e5d8bc517d841b49d28b5e67a372, type: 3}
+  crashDuration: 0.8
+  walkSprites:
+  - {fileID: 1430192423, guid: 90512cd380e6f3349bf3c8f90e7dbf75, type: 3}
+  - {fileID: -281770673, guid: 90512cd380e6f3349bf3c8f90e7dbf75, type: 3}
+  - {fileID: 450032527, guid: 90512cd380e6f3349bf3c8f90e7dbf75, type: 3}
+  - {fileID: 1162910798, guid: 90512cd380e6f3349bf3c8f90e7dbf75, type: 3}
+  walkFrameSeconds: 0.2
+  walkBoxOffsets:
+  - {x: -0.1, y: 0, z: 0}
+  - {x: -0.05, y: 0, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: -0.05, y: 0, z: 0}
+  idleSprites:
+  - {fileID: 630036904, guid: 8579b9f734364d84e8ca54dfd09aae8b, type: 3}
+  - {fileID: 1758693903, guid: 8579b9f734364d84e8ca54dfd09aae8b, type: 3}
+  - {fileID: 1815283450, guid: 8579b9f734364d84e8ca54dfd09aae8b, type: 3}
+  - {fileID: 1576499409, guid: 8579b9f734364d84e8ca54dfd09aae8b, type: 3}
+  idleFrameSeconds: 0.1
+  landingSprites:
+  - {fileID: -1623510653, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -1271458721, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -683640191, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -822701669, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: 296375248, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: 1737781563, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: 1789240216, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -1177259732, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: 603874281, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: 1263933863, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: 525326772, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -1113133740, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -384294869, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -1800309449, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -495688990, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  - {fileID: -543898449, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
+  landingFrameSeconds: 0.1
 --- !u!212 &817562179388835740
 SpriteRenderer:
   m_ObjectHideFlags: 0
