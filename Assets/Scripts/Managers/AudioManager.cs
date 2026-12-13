@@ -4,30 +4,35 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
+    AudioSource alarmSource;
+    AudioSource moveSource;
+    AudioSource waitSource;
+    int alarmPairs;
+    int movingDrones;
+    int waitingDrones;
+
     public bool muted;
+    [Range(0f, 1f)] public float musicVolume = 1f;
+    public AudioClip menuMusic;
 
     public AudioClip pointClip;
     public AudioClip routeClip;
     public AudioClip deleteClip;
     public AudioClip errorClip;
-    public AudioClip loadClip;
-    public AudioClip unloadClip;
-    public AudioClip stopClip;
-    public AudioClip startClip;
+    public AudioClip takeOffClip;
+    public AudioClip landingClip;
     public AudioClip rechargeClip;
-    public AudioClip repairStartClip;
-    public AudioClip repairEndClip;
     public AudioClip alarmClip;
     public AudioClip crashClip;
-    public AudioClip tenSecondsClip;
-    public AudioClip timeUpClip;
-    public AudioClip pauseClip;
+    public AudioClip lastSecondsClip;
     public AudioClip victoryClip;
-    public AudioClip defeatClip;
-    public AudioClip levelUpClip;
-    public AudioClip unlockClip;
+    public AudioClip failClip;
+    public AudioClip successClip;
+    public AudioClip moveClip;
+    public AudioClip waitClip;
 
     AudioSource source;
+    AudioSource musicSource;
 
     void Awake()
     {
@@ -35,6 +40,49 @@ public class AudioManager : MonoBehaviour
         source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.spatialBlend = 0f;
+        alarmSource = gameObject.AddComponent<AudioSource>();
+        alarmSource.playOnAwake = false;
+        alarmSource.spatialBlend = 0f;
+        musicSource = gameObject.AddComponent<AudioSource>();
+        musicSource.playOnAwake = false;
+        musicSource.loop = true;
+        musicSource.spatialBlend = 0f;
+        moveSource = gameObject.AddComponent<AudioSource>();
+        moveSource.playOnAwake = false;
+        moveSource.loop = true;
+        moveSource.spatialBlend = 0f;
+        waitSource = gameObject.AddComponent<AudioSource>();
+        waitSource.playOnAwake = false;
+        waitSource.loop = true;
+        waitSource.spatialBlend = 0f;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    public static void PlayMusic(AudioClip clip)
+    {
+        if (Instance == null)
+            return;
+        if (clip != null && Instance.musicSource.clip == clip && Instance.musicSource.isPlaying)
+            return;
+
+        Instance.musicSource.Stop();
+        Instance.musicSource.clip = clip;
+        if (clip == null)
+            return;
+
+        Instance.musicSource.loop = true;
+        Instance.musicSource.volume = Instance.muted ? 0f : Instance.musicVolume;
+        Instance.musicSource.Play();
+    }
+
+    public static void PlayMenuMusic()
+    {
+        PlayMusic(Instance != null ? Instance.menuMusic : null);
     }
 
     static void Play(AudioClip clip)
@@ -48,20 +96,116 @@ public class AudioManager : MonoBehaviour
     public static void Route() { Play(Instance != null ? Instance.routeClip : null); }
     public static void Delete() { Play(Instance != null ? Instance.deleteClip : null); }
     public static void Error() { Play(Instance != null ? Instance.errorClip : null); }
-    public static void Load() { Play(Instance != null ? Instance.loadClip : null); }
-    public static void Unload() { Play(Instance != null ? Instance.unloadClip : null); }
-    public static void StopDrone() { Play(Instance != null ? Instance.stopClip : null); }
-    public static void StartDrone() { Play(Instance != null ? Instance.startClip : null); }
+    public static void TakeOff() { Play(Instance != null ? Instance.takeOffClip : null); }
+    public static void Landing() { Play(Instance != null ? Instance.landingClip : null); }
+
+    public static float TakeOffDuration()
+    {
+        if (Instance == null || Instance.takeOffClip == null)
+            return 0f;
+        return Instance.takeOffClip.length;
+    }
+
     public static void Recharge() { Play(Instance != null ? Instance.rechargeClip : null); }
-    public static void RepairStart() { Play(Instance != null ? Instance.repairStartClip : null); }
-    public static void RepairEnd() { Play(Instance != null ? Instance.repairEndClip : null); }
-    public static void Alarm() { Play(Instance != null ? Instance.alarmClip : null); }
+    //public static void Alarm() { Play(Instance != null ? Instance.alarmClip : null); }
+     
+    public static void BeginAlarm()
+    { 
+        if (Instance == null || Instance.muted || Instance.alarmClip == null)
+            return;
+
+        Instance.alarmPairs++;
+        if (Instance.alarmSource.isPlaying)
+            return;
+
+        Instance.alarmSource.clip = Instance.alarmClip;
+        Instance.alarmSource.loop = true;
+        Instance.alarmSource.Play();
+    }
+
+    public static void EndAlarm()
+    {
+        if (Instance == null)
+            return;
+
+        Instance.alarmPairs = Mathf.Max(0, Instance.alarmPairs - 1);
+        if (Instance.alarmPairs == 0)
+            Instance.alarmSource.Stop();
+    }
+
+    public static void BeginMove()
+    {
+        if (Instance == null)
+            return;
+
+        Instance.movingDrones++;
+        Instance.RefreshMove();
+    }
+
+    public static void EndMove()
+    {
+        if (Instance == null)
+            return;
+
+        Instance.movingDrones = Mathf.Max(0, Instance.movingDrones - 1);
+        Instance.RefreshMove();
+    }
+
+    void RefreshMove()
+    {
+        if (movingDrones <= 0 || muted || moveClip == null)
+        {
+            if (moveSource.isPlaying)
+                moveSource.Stop();
+            return;
+        }
+
+        if (moveSource.isPlaying && moveSource.clip == moveClip)
+            return;
+
+        moveSource.clip = moveClip;
+        moveSource.loop = true;
+        moveSource.Play();
+    }
+
+    public static void BeginWait()
+    {
+        if (Instance == null)
+            return;
+
+        Instance.waitingDrones++;
+        Instance.RefreshWait();
+    }
+
+    public static void EndWait()
+    {
+        if (Instance == null)
+            return;
+
+        Instance.waitingDrones = Mathf.Max(0, Instance.waitingDrones - 1);
+        Instance.RefreshWait();
+    }
+
+    void RefreshWait()
+    {
+        if (waitingDrones <= 0 || muted || waitClip == null)
+        {
+            if (waitSource.isPlaying)
+                waitSource.Stop();
+            return;
+        }
+
+        if (waitSource.isPlaying && waitSource.clip == waitClip)
+            return;
+
+        waitSource.clip = waitClip;
+        waitSource.loop = true;
+        waitSource.Play();
+    }
+
     public static void Crash() { Play(Instance != null ? Instance.crashClip : null); }
-    public static void TenSeconds() { Play(Instance != null ? Instance.tenSecondsClip : null); }
-    public static void TimeUp() { Play(Instance != null ? Instance.timeUpClip : null); }
-    public static void PauseGame() { Play(Instance != null ? Instance.pauseClip : null); }
+    public static void LastSeconds() { Play(Instance != null ? Instance.lastSecondsClip : null); }
     public static void Victory() { Play(Instance != null ? Instance.victoryClip : null); }
-    public static void Defeat() { Play(Instance != null ? Instance.defeatClip : null); }
-    public static void LevelUp() { Play(Instance != null ? Instance.levelUpClip : null); }
-    public static void Unlock() { Play(Instance != null ? Instance.unlockClip : null); }
+    public static void Fail() { Play(Instance != null ? Instance.failClip : null); }
+    public static void Success() { Play(Instance != null ? Instance.successClip : null); }
 }

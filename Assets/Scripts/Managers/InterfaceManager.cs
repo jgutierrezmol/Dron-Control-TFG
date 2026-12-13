@@ -110,10 +110,10 @@ public class InterfaceManager : MonoBehaviour
         HideScores();
         matchMenu.SetActive(true);
 
-        if (state == MatchState.Defeat)
-        {
+        if (state == MatchState.Defeat) 
+        { 
             title.text = "Derrota";
-            AudioManager.Defeat();
+            AudioManager.Fail();
             return;
         }
 

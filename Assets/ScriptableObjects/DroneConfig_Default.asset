@@ -16,9 +16,8 @@ MonoBehaviour:
   deliverySpeedBonus: 1.2
   batteryCapacity: 100
   batteryCostPerUnit: 5
+  rechargeSeconds: 1
   warningRadius: 1.2
   collisionRadius: 0.4
-  loadUnloadSeconds: 1
-  rechargeSeconds: 1
   repairSeconds: 8
-  cargoCapacity: 1
+  loadUnloadSeconds: 1

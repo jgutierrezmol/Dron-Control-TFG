@@ -10,14 +10,13 @@ public class DroneConfig : ScriptableObject
     [Header("Bateria")]
     public float batteryCapacity = 100f;
     public float batteryCostPerUnit = 8f;
-    
+    public float rechargeSeconds = 1.5f;
+
     [Header("Col·lisió")]
-    public float warningRadius = 1.2f;
+    public float warningRadius = 1.2f; 
     public float collisionRadius = 0.4f;
+    public float repairSeconds = 8f;
 
     [Header("Càrrega")]
-    public float loadUnloadSeconds = 1f;
-    public float rechargeSeconds = 1f;
-    public float repairSeconds = 8f;
-    public int cargoCapacity = 1;
+    public float loadUnloadSeconds = 1.5f;
 }

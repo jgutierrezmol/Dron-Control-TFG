@@ -4,6 +4,7 @@ using UnityEngine;
 public class LevelConfig : ScriptableObject
 {
     public float levelDurationSeconds = 480f;
+    public AudioClip music;
 
     [Header("Puntuació segons temps restant")]
     public float fiveDronesAt = 0.5f;

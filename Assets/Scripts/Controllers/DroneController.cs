@@ -4,12 +4,6 @@ using UnityEngine;
 public class DroneController : MonoBehaviour
 {
     public DroneConfig droneConfig;
-    public Sprite idleSprite;
-    public Sprite movingSprite;
-    public Sprite selectedSprite;
-    public Sprite rechargingSprite;
-    public Sprite damagedSprite;
-    public Sprite carryingSprite;
     public Transform batteryFill;
     public GameObject droneBox;
 
@@ -58,6 +52,12 @@ public class DroneController : MonoBehaviour
     float rechargeTimer;
     
     bool crashing;
+    bool moveSoundOn;
+    bool waitSoundOn;
+    bool takeoffAnim;
+    bool waitTakeoffSound;
+    bool keepFlySound;
+    Coroutine takeoffAudioRoutine;
     RechargeController chargingAt;
 
     public bool Crashing => crashing;
@@ -99,13 +99,21 @@ public class DroneController : MonoBehaviour
         idleTimer = 0f;
         transform.position = data.points[0];
         body.position = data.points[0];
-        SetGroundedSprite();
-        BeginProductionStop();
+        if (route.origin.Stock > 0 && route.origin.TryTake())
+        {
+            SetGroundedSprite();
+            StartWait(WaitKind.Load);
+        }
+        else
+            BeginWaitForStock();
         RefreshBattery();
     }
 
     void Update()
     {
+        UpdateMoveSound();
+        UpdateWaitSound();
+
         if (route == null || crashing)
             return;
 
@@ -121,10 +129,10 @@ public class DroneController : MonoBehaviour
             if (rechargeTimer <= 0f)
                 battery = droneConfig.batteryCapacity;
 
-            if (route.origin.TryTake())
+            if (route.origin.Stock > 0)
             {
                 waitingForStock = false;
-                StartWait(WaitKind.Load);
+                StartCoroutine(LandThenProduction());
             }
         }
         else if (waiting && !stoppedByPlayer)
@@ -147,10 +155,100 @@ public class DroneController : MonoBehaviour
         return !waiting && !waitingForStock && !stoppedByPlayer && !outOfBattery && !crashing && !animatingLanding;
     }
 
+    void UpdateMoveSound()
+    {
+        bool moving = WantsMoveSound();
+        if (moving == moveSoundOn)
+            return;
+
+        moveSoundOn = moving;
+        if (moving)
+            AudioManager.BeginMove();
+        else
+            AudioManager.EndMove();
+    }
+
+    void UpdateWaitSound()
+    {
+        bool waiting = route != null && stoppedByPlayer && !outOfBattery && !crashing && Time.timeScale > 0f;
+        if (waiting == waitSoundOn)
+            return;
+
+        waitSoundOn = waiting;
+        if (waiting)
+            AudioManager.BeginWait();
+        else
+            AudioManager.EndWait();
+    }
+
+    bool WantsMoveSound()
+    {
+        if (route == null || waitTakeoffSound || stoppedByPlayer || outOfBattery || crashing || Time.timeScale <= 0f)
+            return false;
+        if (keepFlySound || takeoffAnim)
+            return true;
+        return IsFlying();
+    }
+
+    void PlayPadLanding()
+    {
+        CancelTakeoffAudio();
+        keepFlySound = false;
+        takeoffAnim = false;
+        if (moveSoundOn)
+        {
+            moveSoundOn = false;
+            AudioManager.EndMove();
+        }
+        AudioManager.Landing();
+    }
+
+    void BeginTakeoffAudio()
+    {
+        if (takeoffAudioRoutine != null)
+        {
+            StopCoroutine(takeoffAudioRoutine);
+            takeoffAudioRoutine = null;
+        }
+
+        waitTakeoffSound = true;
+        AudioManager.TakeOff();
+        float duration = AudioManager.TakeOffDuration();
+        if (duration <= 0f)
+        {
+            waitTakeoffSound = false;
+            return;
+        }
+
+        takeoffAudioRoutine = StartCoroutine(FinishTakeoffAudio(duration));
+    }
+
+    IEnumerator FinishTakeoffAudio(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        takeoffAudioRoutine = null;
+        waitTakeoffSound = false;
+        UpdateMoveSound();
+    }
+
+    void CancelTakeoffAudio()
+    {
+        if (takeoffAudioRoutine == null)
+            return;
+
+        StopCoroutine(takeoffAudioRoutine);
+        takeoffAudioRoutine = null;
+        waitTakeoffSound = false;
+    }
+
     bool IsIdling()
     {
-        if (stoppedByPlayer || outOfBattery || crashing || animatingLanding)
+        if (outOfBattery || crashing || animatingLanding)
             return false;
+        if (stoppedByPlayer)
+            return true;
+        if (waitingForStock)
+            return true;
         return waiting && waitKind == WaitKind.Recharge;
     }
 
@@ -158,8 +256,6 @@ public class DroneController : MonoBehaviour
     {
         if (animatingLanding || crashing || outOfBattery)
             return false;
-        if (waitingForStock)
-            return true;
         return waiting && (waitKind == WaitKind.Load || waitKind == WaitKind.Unload);
     }
 
@@ -176,17 +272,14 @@ public class DroneController : MonoBehaviour
     {
         if (landingSprites != null && landingSprites.Length > 0)
             SetSprite(landingSprites[landingSprites.Length - 1]);
-        else
-            SetSprite(idleSprite);
+        else if (idleSprites != null && idleSprites.Length > 0)
+            SetSprite(idleSprites[0]);
     }
 
     void AdvanceWalkAnimation()
     {
         if (walkSprites == null || walkSprites.Length == 0)
-        {
-            SetSprite(carrying ? carryingSprite : movingSprite);
             return;
-        }
 
         walkTimer += Time.deltaTime;
         if (walkTimer < walkFrameSeconds)
@@ -201,10 +294,7 @@ public class DroneController : MonoBehaviour
     void AdvanceIdleAnimation()
     {
         if (idleSprites == null || idleSprites.Length == 0)
-        {
-            SetSprite(idleSprite);
             return;
-        }
 
         idleTimer += Time.deltaTime;
         if (idleTimer < idleFrameSeconds)
@@ -294,18 +384,34 @@ public class DroneController : MonoBehaviour
             chargingAt = StationHere();
             if (chargingAt != null)
                 chargingAt.SetOccupied(true);
+            keepFlySound = true;
             StartWait(WaitKind.Recharge);
         }
     }
 
     IEnumerator LandThenProduction()
     {
+        if (route.origin.Stock <= 0)
+        {
+            BeginWaitForStock();
+            yield break;
+        }
+
+        PlayPadLanding();
         yield return PlayLandingSequence(false);
-        BeginProductionStop();
+
+        if (!route.origin.TryTake())
+        {
+            BeginWaitForStock();
+            yield break;
+        }
+
+        StartWait(WaitKind.Load);
     }
 
     IEnumerator LandThenWait(WaitKind kind)
     {
+        PlayPadLanding();
         yield return PlayLandingSequence(false);
         StartWait(kind);
     }
@@ -316,6 +422,7 @@ public class DroneController : MonoBehaviour
             yield break;
 
         animatingLanding = true;
+        takeoffAnim = takeOff;
         if (takeOff)
         {
             for (int i = landingSprites.Length - 1; i >= 0; i--)
@@ -334,14 +441,17 @@ public class DroneController : MonoBehaviour
         }
 
         animatingLanding = false;
+        takeoffAnim = false;
     }
 
     IEnumerator TakeOffThenFly()
     {
+        BeginTakeoffAudio();
         yield return PlayLandingSequence(true);
         RefreshSprite();
         if (carrying)
             ApplyWalkBoxOffset();
+        UpdateMoveSound();
     }
 
     RechargeController StationHere()
@@ -357,25 +467,13 @@ public class DroneController : MonoBehaviour
         return null;
     }
 
-    void BeginProductionStop()
+    void BeginWaitForStock()
     {
-        waitingForStock = false;
-
-        if (!carrying && route.origin.TryTake())
-        {
-            StartWait(WaitKind.Load);
-            return;
-        }
-
-        if (!carrying)
-        {
-            waitingForStock = true;
-            rechargeTimer = droneConfig.rechargeSeconds;
-            RefreshSprite();
-            return;
-        }
-
-        StartWait(WaitKind.Recharge);
+        waitingForStock = true;
+        keepFlySound = true;
+        rechargeTimer = droneConfig.rechargeSeconds;
+        RefreshSprite();
+        UpdateMoveSound();
     }
 
     void StartWait(WaitKind kind)
@@ -391,7 +489,6 @@ public class DroneController : MonoBehaviour
             carrying = true;
             cargo = route.origin.resource;
             ShowBox(true);
-            AudioManager.Load();
         }
         else if (kind == WaitKind.Unload)
         {
@@ -399,7 +496,6 @@ public class DroneController : MonoBehaviour
                 route.destination.Receive(cargo);
             carrying = false;
             ShowBox(false);
-            AudioManager.Unload();
         }
         else
             AudioManager.Recharge();
@@ -432,9 +528,11 @@ public class DroneController : MonoBehaviour
 
         if (done == WaitKind.Recharge)
         {
+            keepFlySound = false;
             RefreshSprite();
             if (carrying)
                 ApplyWalkBoxOffset();
+            UpdateMoveSound();
             return;
         }
 
@@ -443,32 +541,20 @@ public class DroneController : MonoBehaviour
 
     void RefreshSprite()
     {
-        if (animatingLanding)
+        if (animatingLanding || outOfBattery || crashing)
             return;
-        if (outOfBattery)
-            SetSprite(damagedSprite);
-        else if (stoppedByPlayer)
-            SetSprite(selectedSprite);
-        else if (IsGroundedStop())
-            SetGroundedSprite();
-        else if (IsIdling())
+        if (IsIdling())
         {
             if (idleSprites != null && idleSprites.Length > 0)
                 SetSprite(idleSprites[idleFrame % idleSprites.Length]);
-            else
-                SetSprite(idleSprite);
         }
-        else if (waiting)
-            SetSprite(rechargingSprite);
+        else if (IsGroundedStop())
+            SetGroundedSprite();
         else if (walkSprites != null && walkSprites.Length > 0)
         {
             SetSprite(walkSprites[walkFrame % walkSprites.Length]);
             ApplyWalkBoxOffset();
         }
-        else if (carrying)
-            SetSprite(carryingSprite);
-        else
-            SetSprite(movingSprite);
     }
 
     void RefreshBattery()
@@ -501,6 +587,18 @@ public class DroneController : MonoBehaviour
 
     void OnDestroy()
     {
+        CancelTakeoffAudio();
+        if (moveSoundOn)
+        {
+            moveSoundOn = false;
+            AudioManager.EndMove();
+        }
+        if (waitSoundOn)
+        {
+            waitSoundOn = false;
+            AudioManager.EndWait();
+        }
+
         if (chargingAt != null)
             chargingAt.SetOccupied(false);
     }
@@ -514,12 +612,55 @@ public class DroneController : MonoBehaviour
         if (otherDrone == null || otherDrone == this || otherDrone.Crashing || otherDrone.OutOfBattery)
             return;
 
-        Collider2D mine = GetComponent<Collider2D>();
-        ColliderDistance2D gap = mine.Distance(other);
-        if (!gap.isOverlapped)
+
+        if (InSafeZone(this) || InSafeZone(otherDrone))
             return;
+        else { 
+            Collider2D mine = GetComponent<Collider2D>();
+            ColliderDistance2D gap = mine.Distance(other);
+            if (!gap.isOverlapped)
+            {
+                Debug.Log("Alerta de proximitat");
+                if (GetInstanceID() < otherDrone.GetInstanceID())
+                    AudioManager.BeginAlarm();
+                return;
+            }
+        }
+
+        if (GetInstanceID() < otherDrone.GetInstanceID())
+            AudioManager.EndAlarm();
 
         DroneManager.Instance.Crash(this, otherDrone);
+    }
+
+    bool InSafeZone(DroneController drone)
+    {
+        Collider2D[] hits = Physics2D.OverlapPointAll(drone.transform.position);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i].GetComponent<CityController>() != null)
+                return true;
+            if (hits[i].GetComponent<ProductionController>() != null)
+                return true;
+        }
+        return false;
+    }
+
+    void OnTriggerExit2D(Collider2D other)
+    {
+        if (crashing || outOfBattery)
+            return;
+
+        DroneController otherDrone = other.GetComponent<DroneController>();
+        if (otherDrone == null || otherDrone == this)
+            return;
+
+        Collider2D mine = GetComponent<Collider2D>();
+        if (mine.Distance(other).isOverlapped)
+            return;
+
+        if (GetInstanceID() < otherDrone.GetInstanceID())
+            AudioManager.EndAlarm();
     }
 
     public IEnumerator PlayCrashAnimation()
@@ -547,13 +688,6 @@ public class DroneController : MonoBehaviour
         Collider2D[] colliders = GetComponentsInChildren<Collider2D>();
         for (int i = 0; i < colliders.Length; i++)
             colliders[i].enabled = false;
-
-        if (crashSprites == null || crashSprites.Length == 0)
-        {
-            SetSprite(damagedSprite);
-            yield return new WaitForSeconds(crashDuration);
-            yield break;
-        }
 
         float t = 0f;
         while (t < crashDuration)
@@ -594,14 +728,10 @@ public class DroneController : MonoBehaviour
             return;
 
         stoppedByPlayer = !stoppedByPlayer;
-
-        if (stoppedByPlayer)
-            AudioManager.StopDrone();
-        else
-            AudioManager.StartDrone();
-
         body.WakeUp();
         RefreshSprite();
+        UpdateMoveSound();
+        UpdateWaitSound();
     }
 
     bool HitsBody(Vector3 world)

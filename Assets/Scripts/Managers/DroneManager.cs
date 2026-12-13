@@ -58,7 +58,6 @@ public class DroneManager : MonoBehaviour
         {
             unlockedThird = true;
             Available++;
-            AudioManager.Unlock();
             Debug.Log("Tercer dron disponible");
         }
 
@@ -66,7 +65,6 @@ public class DroneManager : MonoBehaviour
         {
             unlockedFourth = true;
             Available++;
-            AudioManager.Unlock();
             Debug.Log("Quart dron disponible");
         }
     }
@@ -82,7 +80,6 @@ public class DroneManager : MonoBehaviour
         RouteManager.Instance.RemoveRouteOf(a);
         RouteManager.Instance.RemoveRouteOf(b);
         AudioManager.Crash();
-        AudioManager.RepairStart();
         StartCoroutine(CrashRoutine(a, seconds));
         StartCoroutine(CrashRoutine(b, seconds));
         Debug.Log("Col·lisió");
@@ -110,7 +107,7 @@ public class DroneManager : MonoBehaviour
     {
         float repairSeconds = drone.droneConfig.repairSeconds;
         RouteManager.Instance.RemoveRouteOf(drone);
-        AudioManager.RepairStart();
+        AudioManager.Crash();
         if (drone != null)
             yield return drone.StartCoroutine(drone.PlayCrashAnimation());
         if (drone != null) 
@@ -126,7 +123,7 @@ public class DroneManager : MonoBehaviour
         Repairing--;
         Release();
         if (Repairing == 0)
-            AudioManager.RepairEnd();
+            AudioManager.Success();
         Debug.Log("Dron reparat");
     }
 

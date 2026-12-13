@@ -98,7 +98,7 @@ public class CityController : MonoBehaviour
                 coal = 0;
                 ApplySprite();
                 Debug.Log(pointId + " puja a nivell " + level);
-                AudioManager.LevelUp();
+                AudioManager.Success();
                 DroneManager.Instance.OnCityLevelChanged();
             }
             else

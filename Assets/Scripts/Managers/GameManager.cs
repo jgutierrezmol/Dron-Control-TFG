@@ -14,7 +14,8 @@ public class GameManager : MonoBehaviour
     public LevelConfig levelConfig;
     public TextMeshProUGUI clockText;
     public int targetCityLevel = 3;
-    bool tenSecondWarning;
+    public int lastSeconds = 10;
+    int countdownSecond = -1;
 
     public MatchState State { get; private set; } = MatchState.Playing;
 
@@ -34,28 +35,25 @@ public class GameManager : MonoBehaviour
         remaining = levelConfig.levelDurationSeconds;
         TimeManager.Instance.Apply(1f);
         RefreshClock();
+        AudioManager.PlayMusic(levelConfig.music);
     }
 
     void Update()
     {
         if (State == MatchState.Playing)
         {
-            if (!tenSecondWarning && remaining <= 10f)
-            {
-                tenSecondWarning = true;
-                AudioManager.TenSeconds();
-            }
             remaining -= Time.deltaTime;
             if (remaining <= 0f)
             {
                 remaining = 0f;
-                AudioManager.TimeUp();
                 Enter(MatchState.Defeat);
             }
             else if (CitiesReachedTarget())
             {
                 Enter(MatchState.Victory);
             }
+            else
+                PlayCountdownTick();
         }
 
         if (Input.GetKeyDown(KeyCode.Space))
@@ -86,7 +84,6 @@ public class GameManager : MonoBehaviour
         if (lastScale <= 0f)
             lastScale = 1f;
         State = MatchState.Paused;
-        AudioManager.PauseGame();
         TimeManager.Instance.Apply(0f);
     }
 
@@ -113,6 +110,16 @@ public class GameManager : MonoBehaviour
         lastScale = scale;
         State = MatchState.Playing;
         TimeManager.Instance.Apply(scale);
+    }
+
+    void PlayCountdownTick()
+    {
+        int shown = Mathf.CeilToInt(remaining);
+        if (shown > lastSeconds || shown == countdownSecond)
+            return;
+
+        countdownSecond = shown;
+        AudioManager.LastSeconds();
     }
 
     void Enter(MatchState next)
@@ -169,7 +176,6 @@ public class GameManager : MonoBehaviour
             if (lastScale <= 0f)
                 lastScale = 1f;
             State = MatchState.Paused;
-            AudioManager.PauseGame();
             TimeManager.Instance.Apply(0f);
         }
     }

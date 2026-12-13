@@ -53,7 +53,10 @@ public class RouteManager : MonoBehaviour
         {
             routes[dragRoute].points[dragPoint] = world;
             waypointViews[dragRoute][dragPoint].position = world;
-            ApplyLine(lines[dragRoute], routes[dragRoute].points, Color.yellow);
+            //ApplyLine(lines[dragRoute], routes[dragRoute].points, Color.yellow);
+            bool valid = IsRouteValid(routes[dragRoute].points, routes[dragRoute].recharges);
+            Color color = valid ? Color.yellow : new Color(1f, 0.15f, 0.15f);
+            ApplyLine(lines[dragRoute], routes[dragRoute].points, color);
             if (Input.GetMouseButtonUp(0))
                 FinishDrag();
             return;
@@ -79,7 +82,10 @@ public class RouteManager : MonoBehaviour
     void OnLeftClick(Vector3 world)
     {
         if (ClickHitsDrone(world))
+        {
+            selected = -1;
             return;
+        }
 
         int routeIndex;
         int pointIndex;
@@ -97,13 +103,19 @@ public class RouteManager : MonoBehaviour
             int near = FindRouteNear(world);
             if (near >= 0 && FindProduction(world) == null)
             {
-                selected = near;  
+                selected = near;
                 return;
             }
 
             ProductionController production = FindProduction(world);
             if (production != null)
+            {
+                selected = -1;
                 StartDraft(production, world);
+                return;
+            }
+
+            selected = -1;
             return;
         }
 
@@ -127,8 +139,6 @@ public class RouteManager : MonoBehaviour
             return;
         }
         TryAddDraftPoint(world, false);
-
-        AudioManager.Point();
     }
 
     void OnRightClick()
@@ -274,6 +284,7 @@ public class RouteManager : MonoBehaviour
         {
             data.points[dragPoint] = dragStart;
             waypointViews[dragRoute][dragPoint].position = dragStart;
+            AudioManager.Error();
         }
 
         dragRoute = -1;
@@ -511,8 +522,8 @@ public class RouteManager : MonoBehaviour
     }
 
     bool MatchOpen()
-    {
-        MatchState state = GameManager.Instance.State;
+    { 
+        MatchState state = GameManager.Instance.State; 
         return state == MatchState.Playing || state == MatchState.Paused;
     }
 

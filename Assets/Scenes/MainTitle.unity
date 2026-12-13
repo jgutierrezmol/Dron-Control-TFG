@@ -237,7 +237,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2a72265bbcf955e4b8db055488a897a9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
 --- !u!1 &273167415
 GameObject:
   m_ObjectHideFlags: 0
@@ -1984,6 +1984,68 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1777960393}
   m_CullTransparentMesh: 1
+--- !u!1 &1900000011
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1900000012}
+  - component: {fileID: 1900000013}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1900000012
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 3
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1900000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b297a19e4cde24f488d2f403f4885c1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  muted: 0
+  musicVolume: 1
+  menuMusic: {fileID: 8300000, guid: 1212a0908402c10418c7f5c4dfbace9e, type: 3}
+  pointClip: {fileID: 0}
+  routeClip: {fileID: 0}
+  deleteClip: {fileID: 0}
+  errorClip: {fileID: 0}
+  takeOffClip: {fileID: 0}
+  landingClip: {fileID: 0}
+  rechargeClip: {fileID: 0}
+  alarmClip: {fileID: 0}
+  crashClip: {fileID: 0}
+  lastSecondsClip: {fileID: 0}
+  victoryClip: {fileID: 0}
+  failClip: {fileID: 0}
+  successClip: {fileID: 0}
+  moveClip: {fileID: 0}
+  waitClip: {fileID: 0}
 --- !u!1 &1957887104
 GameObject:
   m_ObjectHideFlags: 0

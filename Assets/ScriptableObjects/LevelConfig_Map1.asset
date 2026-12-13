@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e2d6f9657df4e740a8f3d633218e638, type: 3}
   m_Name: LevelConfig_Map1
   m_EditorClassIdentifier: 
-  levelDurationSeconds: 480
+  levelDurationSeconds: 60
+  music: {fileID: 8300000, guid: 2bfc646cbe044894497bec299de826bd, type: 3}
   fiveDronesAt: 0.5
   fourDronesAt: 0.35
   threeDronesAt: 0.2

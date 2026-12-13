@@ -1062,11 +1062,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 439314158975546697, guid: 0067b9f9cf4f0d54eae929024275f0c1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -10.3747015
+      value: -10.51
       objectReference: {fileID: 0}
     - target: {fileID: 439314158975546697, guid: 0067b9f9cf4f0d54eae929024275f0c1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.8085692
+      value: -2.54
       objectReference: {fileID: 0}
     - target: {fileID: 439314158975546697, guid: 0067b9f9cf4f0d54eae929024275f0c1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2183,26 +2183,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   muted: 0
-  pointClip: {fileID: 8300000, guid: f7c875cd60f24334fa08e47ccbfa0981, type: 3}
-  routeClip: {fileID: 8300000, guid: d58bb11c79dac6f429ab84a04ba421e2, type: 3}
-  deleteClip: {fileID: 8300000, guid: c8959e5f4b38be1449ad2015f40784d4, type: 3}
-  errorClip: {fileID: 8300000, guid: 796919b545d28584abf4b9b97386c33c, type: 3}
-  loadClip: {fileID: 8300000, guid: 2871e2b0a41b6b649a1234eed6e32c72, type: 3}
-  unloadClip: {fileID: 8300000, guid: 241d848ac1ce21a4baed144999fbd8a0, type: 3}
-  stopClip: {fileID: 8300000, guid: 6cc8b22367d663443bfd8b0f5f26e96e, type: 3}
-  startClip: {fileID: 8300000, guid: 8dcea33d12adeb746b1d3a94834a26d4, type: 3}
-  rechargeClip: {fileID: 8300000, guid: 49ff635608ad6ea45949e95339a55e70, type: 3}
-  repairStartClip: {fileID: 8300000, guid: 22ae1ed24e1c1914db587c68f2107dd8, type: 3}
-  repairEndClip: {fileID: 8300000, guid: 7eb075b232b52ba43ac9191241c44b6a, type: 3}
-  alarmClip: {fileID: 8300000, guid: 49e12a3171f063743bf81acd14b3c3b3, type: 3}
-  crashClip: {fileID: 8300000, guid: dc10f254be80cc84e9b567e0f9917265, type: 3}
-  tenSecondsClip: {fileID: 8300000, guid: ea586d906f9752e459b0b645d86bed09, type: 3}
-  timeUpClip: {fileID: 8300000, guid: e60dfc6d88deb4f4dafb3a5d350abd40, type: 3}
-  pauseClip: {fileID: 8300000, guid: 1584237596439964aa5b659f2be82e34, type: 3}
-  victoryClip: {fileID: 8300000, guid: 1548a5e1121583d4b9d22f608f456e27, type: 3}
-  defeatClip: {fileID: 8300000, guid: 96bdac75399e2b642ac380ddc3e2bea3, type: 3}
-  levelUpClip: {fileID: 8300000, guid: 1bf635347fa0cd9469e6b865fe9e619a, type: 3}
-  unlockClip: {fileID: 8300000, guid: 52b14e6011e0dc4419bd990330eb021d, type: 3}
+  musicVolume: 1
+  menuMusic: {fileID: 8300000, guid: 1212a0908402c10418c7f5c4dfbace9e, type: 3}
+  pointClip: {fileID: 8300000, guid: 64b70a7abd894d142840d9a9ea987547, type: 3}
+  routeClip: {fileID: 8300000, guid: 64b70a7abd894d142840d9a9ea987547, type: 3}
+  deleteClip: {fileID: 8300000, guid: 6bf7e0db46190794499f983e1a51fdc0, type: 3}
+  errorClip: {fileID: 8300000, guid: ffd8977304519b149bf0b9707f4e58b5, type: 3}
+  takeOffClip: {fileID: 8300000, guid: d9cf93cbb2d4baf428ca765287221dbc, type: 3}
+  landingClip: {fileID: 8300000, guid: eb59cf802029c7744a417578ae32c645, type: 3}
+  rechargeClip: {fileID: 8300000, guid: 00480f46b05cd014b8efade0bcaf74ee, type: 3}
+  alarmClip: {fileID: 8300000, guid: da5491240a51ed749882e34215f0da9f, type: 3}
+  crashClip: {fileID: 8300000, guid: e4885a74d360425429b101cfc78b1a4c, type: 3}
+  lastSecondsClip: {fileID: 8300000, guid: 15c477f5530fd40458fd2425ff9bf0b2, type: 3}
+  victoryClip: {fileID: 8300000, guid: d23296f30c85e47459887bc002578ab6, type: 3}
+  failClip: {fileID: 8300000, guid: 5fc82eec3619cb6468516180af0bda3e, type: 3}
+  successClip: {fileID: 8300000, guid: f0f8dc575a74ddf43b638ca0184d6c5b, type: 3}
+  moveClip: {fileID: 8300000, guid: b7a9826de74ca3640841cabfea962d97, type: 3}
+  waitClip: {fileID: 8300000, guid: 6d4ec28918866664cb4d45b7e2eaf5dd, type: 3}
 --- !u!4 &543587977
 Transform:
   m_ObjectHideFlags: 0
@@ -4953,6 +4950,7 @@ MonoBehaviour:
   levelConfig: {fileID: 11400000, guid: d919f4ffbbd3d964db599b55c3809d01, type: 2}
   clockText: {fileID: 980989545}
   targetCityLevel: 3
+  lastSeconds: 15
 --- !u!4 &1493508507
 Transform:
   m_ObjectHideFlags: 0
