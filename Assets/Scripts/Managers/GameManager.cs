@@ -13,8 +13,6 @@ public class GameManager : MonoBehaviour
 {
     public LevelConfig levelConfig;
     public TextMeshProUGUI clockText;
-    public int targetCityLevel = 3;
-    public int lastSeconds = 10;
     int countdownSecond = -1;
 
     public MatchState State { get; private set; } = MatchState.Playing;
@@ -27,7 +25,7 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        FindObjectOfType<DroneManager>().Configure(levelConfig.startingDrones);
+        FindObjectOfType<DroneManager>().Configure();
     }
 
     void Start()
@@ -115,7 +113,7 @@ public class GameManager : MonoBehaviour
     void PlayCountdownTick()
     {
         int shown = Mathf.CeilToInt(remaining);
-        if (shown > lastSeconds || shown == countdownSecond)
+        if (shown > levelConfig.lastSeconds || shown == countdownSecond)
             return;
 
         countdownSecond = shown;
@@ -188,4 +186,4 @@ public class GameManager : MonoBehaviour
         State = MatchState.Playing;
         TimeManager.Instance.Apply(lastScale);
     }
-}
+} 

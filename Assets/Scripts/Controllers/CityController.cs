@@ -46,7 +46,9 @@ public class CityController : MonoBehaviour
 
     void OnValidate()
     {
-        level = Mathf.Clamp(level, 1, 3);
+        int target = TargetLevel();
+        if (target >= 1)
+            level = Mathf.Clamp(level, 1, target);
         if (!ready)
             return;
 
@@ -91,7 +93,7 @@ public class CityController : MonoBehaviour
         int index = level - 1;
         if (grain >= levelConfig.grainPerLevel[index] && coal >= levelConfig.coalPerLevel[index])
         {
-            if (level < 3)
+            if (level < levelConfig.targetCityLevel)
             {
                 level++;
                 grain = 0;
@@ -104,7 +106,7 @@ public class CityController : MonoBehaviour
             else
             {
                 IsComplete = true;
-                Debug.Log(pointId + " ha finalitzat el nivell 3");
+                Debug.Log(pointId + " ha finalitzat el nivell " + level);
             }
         }
 
@@ -117,10 +119,11 @@ public class CityController : MonoBehaviour
         {
             if (level1Visual != null)
                 level1Visual.SetActive(level <= 1);
+            int target = TargetLevel();
             if (level2Visual != null)
-                level2Visual.SetActive(level == 2);
+                level2Visual.SetActive(target >= 1 && level > 1 && level < target);
             if (level3Visual != null)
-                level3Visual.SetActive(level >= 3);
+                level3Visual.SetActive(target >= 1 && level >= target);
             if (spriteRenderer != null)
                 spriteRenderer.enabled = false;
             FitCollider(ActiveVisual());
@@ -161,9 +164,22 @@ public class CityController : MonoBehaviour
     {
         if (level <= 1)
             return level1Visual;
-        if (level == 2)
+        if (level < TargetLevel())
             return level2Visual;
         return level3Visual;
+    }
+
+    int TargetLevel()
+    {
+        LevelConfig config = GameManager.Instance != null ? GameManager.Instance.levelConfig : null;
+        if (config == null)
+        {
+            GameManager manager = FindObjectOfType<GameManager>();
+            if (manager != null)
+                config = manager.levelConfig;
+        }
+
+        return config != null ? config.targetCityLevel : 0;
     }
 
     void StripColliders(GameObject visual)

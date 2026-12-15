@@ -17,7 +17,5 @@ MonoBehaviour:
   batteryCapacity: 100
   batteryCostPerUnit: 5
   rechargeSeconds: 1
-  warningRadius: 1.2
-  collisionRadius: 0.4
   repairSeconds: 8
   loadUnloadSeconds: 1

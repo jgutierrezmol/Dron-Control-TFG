@@ -10,17 +10,27 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e2d6f9657df4e740a8f3d633218e638, type: 3}
-  m_Name: LevelConfig_Map1
+  m_Name: LevelConfig1
   m_EditorClassIdentifier: 
   levelDurationSeconds: 60
+  lastSeconds: 30
   music: {fileID: 8300000, guid: 2bfc646cbe044894497bec299de826bd, type: 3}
+  droneConfig: {fileID: 11400000, guid: 3d85dac4144c4224fae70a41f84515df, type: 2}
   fiveDronesAt: 0.5
   fourDronesAt: 0.35
   threeDronesAt: 0.2
   twoDronesAt: 0.1
-  startingDrones: 2
-  droneUnlockCityLevel: 2
+  drones:
+  - cities: 2
+    level: 1
+  - cities: 2
+    level: 1
+  - cities: 1
+    level: 2
+  - cities: 1
+    level: 3
   maxStock: 3
   stockRegenSeconds: 10
+  targetCityLevel: 3
   grainPerLevel: 040000000600000008000000
   coalPerLevel: 040000000600000008000000

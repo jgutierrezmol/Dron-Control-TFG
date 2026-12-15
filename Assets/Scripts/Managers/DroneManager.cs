@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using static LevelConfig;
 
 public class DroneManager : MonoBehaviour
 {
@@ -9,17 +10,32 @@ public class DroneManager : MonoBehaviour
 
     public int Repairing { get; private set; }
 
+    public const int FleetSize = 4;
+    int unlocked;
     public int Available { get; private set; }
-    bool unlockedThird;
-    bool unlockedFourth;
     void Awake()
     {
         Instance = this;
     }
 
-    public void Configure(int startingDrones)
+    public void Configure()
     {
-        Available = startingDrones;
+        unlocked = OpenSlots();
+        Available = unlocked;
+    }
+
+    int OpenSlots()
+    {
+        LevelConfig level = GameManager.Instance.levelConfig;
+        int open = 0;
+        int count = Mathf.Min(level.drones.Length, FleetSize);
+        for (int i = 0; i < count; i++)
+        {
+            FleetSlot slot = level.drones[i];
+            if (slot.cities <= 0 || CitiesAtLevel(slot.level) >= slot.cities)
+                open++;
+        }
+        return open;
     }
 
     public bool TryAssign()
@@ -36,37 +52,38 @@ public class DroneManager : MonoBehaviour
         Available++;
     }
 
-    public DroneController Spawn(RouteData route)
+    public DroneController Spawn(RouteData route, DroneConfig config)
     {
         DroneController drone = Instantiate(prefab, route.points[0], Quaternion.identity);
-        drone.Begin(route);
+        drone.Begin(route, config);
         route.drone = drone;
         return drone;
     }
 
     public void OnCityLevelChanged()
     {
+        int target = OpenSlots();
+        int grant = target - unlocked;
+        if (grant <= 0)
+            return;
+
+        unlocked = target;
+        Available += grant;
+        AudioManager.Success();
+        Debug.Log("Nou dron disponible");
+
+    }
+
+    int CitiesAtLevel(int cityLevel)
+    {
         int ready = 0;
         CityController[] cities = FindObjectsOfType<CityController>();
         for (int i = 0; i < cities.Length; i++)
         {
-            if (cities[i].level >= GameManager.Instance.levelConfig.droneUnlockCityLevel)
+            if (cities[i].level >= cityLevel)
                 ready++;
         }
-
-        if (!unlockedThird && ready >= 1)
-        {
-            unlockedThird = true;
-            Available++;
-            Debug.Log("Tercer dron disponible");
-        }
-
-        if (!unlockedFourth && ready >= 2)
-        {
-            unlockedFourth = true;
-            Available++;
-            Debug.Log("Quart dron disponible");
-        }
+        return ready;
     }
 
     public void Crash(DroneController a, DroneController b)

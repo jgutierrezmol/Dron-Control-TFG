@@ -13,8 +13,6 @@ public class DroneConfig : ScriptableObject
     public float rechargeSeconds = 1.5f;
 
     [Header("Col·lisió")]
-    public float warningRadius = 1.2f; 
-    public float collisionRadius = 0.4f;
     public float repairSeconds = 8f;
 
     [Header("Càrrega")]

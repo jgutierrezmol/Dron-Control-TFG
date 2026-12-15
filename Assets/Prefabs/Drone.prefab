@@ -252,7 +252,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f30ca21c9900c54f9c5d9fecab0d022, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  droneConfig: {fileID: 11400000, guid: 3d85dac4144c4224fae70a41f84515df, type: 2}
   batteryFill: {fileID: 7348005473125818511}
   droneBox: {fileID: 3414964909151308299}
   battery: 0

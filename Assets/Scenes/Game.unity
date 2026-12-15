@@ -4949,8 +4949,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   levelConfig: {fileID: 11400000, guid: d919f4ffbbd3d964db599b55c3809d01, type: 2}
   clockText: {fileID: 980989545}
-  targetCityLevel: 3
-  lastSeconds: 15
 --- !u!4 &1493508507
 Transform:
   m_ObjectHideFlags: 0
@@ -4978,7 +4976,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b30d000681c0e64cad583b00d236264, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  droneConfig: {fileID: 11400000, guid: 3d85dac4144c4224fae70a41f84515df, type: 2}
   beaconSprite: {fileID: 21300000, guid: 97fa2bdb0c9ff964f9a3950b19ca5a2d, type: 3}
 --- !u!114 &1493508509
 MonoBehaviour:

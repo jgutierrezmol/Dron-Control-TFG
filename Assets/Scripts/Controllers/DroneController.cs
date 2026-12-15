@@ -3,7 +3,11 @@ using UnityEngine;
 
 public class DroneController : MonoBehaviour
 {
+
+    // Begin hi copia el DroneConfig de LevelConfig. Public perquè DroneManager llegeix repairSeconds.
+    [System.NonSerialized] 
     public DroneConfig droneConfig;
+
     public Transform batteryFill;
     public GameObject droneBox;
 
@@ -77,8 +81,9 @@ public class DroneController : MonoBehaviour
             boxBaseLocalPos = droneBox.transform.localPosition;
     }
 
-    public void Begin(RouteData data)
+    public void Begin(RouteData data, DroneConfig config)
     {
+        droneConfig = config;
         route = data;
         index = 0;
         direction = 1;

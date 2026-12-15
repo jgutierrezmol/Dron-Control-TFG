@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 
 public class RouteManager : MonoBehaviour
 {
-    public DroneConfig droneConfig;
+
     public Sprite beaconSprite;
 
     readonly List<RouteData> routes = new List<RouteData>();
@@ -192,8 +192,9 @@ public class RouteManager : MonoBehaviour
         data.destination = city;
         data.points.AddRange(draftPoints);
         data.recharges.AddRange(draftRecharge);
-        
-        data.drone = DroneManager.Instance.Spawn(data);
+
+        DroneConfig config = GameManager.Instance.levelConfig.droneConfig;
+        data.drone = DroneManager.Instance.Spawn(data, config);
 
         routes.Add(data);
         lines.Add(CreateLine("Route" + routes.Count));
@@ -432,6 +433,8 @@ public class RouteManager : MonoBehaviour
 
     bool BatteryOk(List<Vector3> points, List<bool> recharges)
     {
+        DroneConfig droneConfig = GameManager.Instance.levelConfig.droneConfig;
+
         float battery = droneConfig.batteryCapacity;
         for (int i = 0; i < points.Count - 1; i++)
         {
