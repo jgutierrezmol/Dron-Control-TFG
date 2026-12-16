@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
@@ -9,17 +8,28 @@ public class InterfaceManager : MonoBehaviour
 {
     public static InterfaceManager Instance { get; private set; }
 
-    public Image[] fleetSlots;
-    public Sprite freeSprite;
-    public Sprite lockedSprite;
-    public Sprite repairingSprite;
-    public Sprite flyingSprite;
-    public Sprite stoppedSprite;
+    [SerializeField] Image[] fleetSlots;
+    [SerializeField] Sprite freeSprite;
+    [SerializeField] Sprite lockedSprite;
+    [SerializeField] Sprite repairingSprite;
+    [SerializeField] Sprite flyingSprite;
+    [SerializeField] Sprite stoppedSprite;
 
-    public GameObject matchMenu;
-    public TextMeshProUGUI title;
-    public Image[] scoreIcons;
-    public GameObject seguirButton;
+    [SerializeField] GameObject matchMenu;
+    [SerializeField] GameObject pauseTitle;
+    [SerializeField] GameObject victoryTitle;
+    [SerializeField] GameObject defeatTitle;
+    [SerializeField] Image[] scoreIcons;
+    [SerializeField] GameObject seguirButton;
+
+    [SerializeField] string flyingLabel;
+    [SerializeField] string stoppedLabel;
+    [SerializeField] string repairingLabel;
+    [SerializeField] string freeLabel;
+    [SerializeField] string lockedLabel;
+
+    [SerializeField] TextMeshProUGUI clockText;
+    int shownSecond = -1;
 
     public bool MenuOpen => matchMenu.activeSelf;
 
@@ -37,7 +47,7 @@ public class InterfaceManager : MonoBehaviour
 
     void Update()
     {
-        RefreshFleet();
+        RefreshClock();
 
         MatchState state = GameManager.Instance.State;
         if (!endShown && (state == MatchState.Victory || state == MatchState.Defeat))
@@ -46,17 +56,9 @@ public class InterfaceManager : MonoBehaviour
             ShowEnd(state);
         }
 
-        if (MenuOpen && state == MatchState.Playing)
-            matchMenu.SetActive(false);
-
         if (Input.GetKeyDown(KeyCode.Escape))
             OnEscape();
 
-        if (!MenuOpen && state != MatchState.Victory && state != MatchState.Defeat)
-        {
-            if (Input.GetMouseButtonDown(0) && !PointerOverUi())
-                HandleDroneClick();
-        }
     }
 
     void OnEscape()
@@ -80,7 +82,7 @@ public class InterfaceManager : MonoBehaviour
     public void OpenPause()
     {
         GameManager.Instance.OpenPauseMenu();
-        title.text = "Pausa";
+        ShowTitle(pauseTitle);
         seguirButton.SetActive(true);
         HideScores();
         matchMenu.SetActive(true);
@@ -94,13 +96,13 @@ public class InterfaceManager : MonoBehaviour
 
     public void Repeat()
     {
-        Time.timeScale = 1f;
+        TimeManager.Instance.Apply(1f);
         SceneManager.LoadScene("Game");
     }
 
     public void Return()
     {
-        Time.timeScale = 1f;
+        TimeManager.Instance.Apply(1f);
         SceneManager.LoadScene("MainTitle");
     }
 
@@ -112,18 +114,19 @@ public class InterfaceManager : MonoBehaviour
 
         if (state == MatchState.Defeat) 
         { 
-            title.text = "Derrota";
+            ShowTitle(defeatTitle);
             AudioManager.Fail();
             return;
         }
 
-        title.text = "Victòria";
+        ShowTitle(victoryTitle);
         AudioManager.Victory();
-        StartCoroutine(ShowScore(GameManager.Instance.ScoreIcons()));
+        StartCoroutine(ShowScore());
     }
 
-    IEnumerator ShowScore(int count)
+    IEnumerator ShowScore()
     {
+        int count = GameManager.Instance.Score();
         for (int i = 0; i < scoreIcons.Length && i < count; i++)
         {
             scoreIcons[i].gameObject.SetActive(true);
@@ -137,19 +140,18 @@ public class InterfaceManager : MonoBehaviour
             scoreIcons[i].gameObject.SetActive(false);
     }
 
-    void RefreshFleet()
+    public void RefreshFleet()
     {
-        DroneController[] drones = FindObjectsOfType<DroneController>();
-        int enRuta = 0;
-        int aturats = 0;
-        for (int i = 0; i < drones.Length; i++)
+        int flying = 0;
+        int stopped = 0;
+        for (int i = 0; i < DroneController.GameDrones.Count; i++)
         {
-            if (drones[i].OutOfBattery)
+            if (DroneController.GameDrones[i].OutOfBattery)
                 continue;
-            if (drones[i].IsStopped)
-                aturats++;
+            if (DroneController.GameDrones[i].IsStopped)
+                stopped++;
             else
-                enRuta++;
+                flying++;
         }
 
         int repairing = DroneManager.Instance.Repairing;
@@ -161,30 +163,30 @@ public class InterfaceManager : MonoBehaviour
             Sprite sprite;
             string label;
 
-            if (used < enRuta)
+            if (used < flying)
             {
                 sprite = flyingSprite;
-                label = "En ruta";
+                label = flyingLabel;
             }
-            else if (used < enRuta + aturats)
+            else if (used < flying + stopped)
             {
                 sprite = stoppedSprite;
-                label = "Aturat";
+                label = stoppedLabel;
             }
-            else if (used < enRuta + aturats + repairing)
+            else if (used < flying + stopped + repairing)
             {
                 sprite = repairingSprite;
-                label = "Reparació";
+                label = repairingLabel;
             }
-            else if (used < enRuta + aturats + repairing + available)
+            else if (used < flying + stopped + repairing + available)
             {
                 sprite = freeSprite;
-                label = "Lliure";
+                label = freeLabel;
             }
             else
             {
                 sprite = lockedSprite;
-                label = "Bloquejat";
+                label = lockedLabel;
             }
 
             fleetSlots[i].sprite = sprite;
@@ -196,28 +198,22 @@ public class InterfaceManager : MonoBehaviour
         }
     }
 
-    void HandleDroneClick()
+    void ShowTitle(GameObject active)
     {
-        Vector3 world = MouseWorld();
-        DroneController[] drones = FindObjectsOfType<DroneController>();
-        for (int i = 0; i < drones.Length; i++)
-        {
-            if (drones[i].HandleClick(world))
-                return;
-        }
+        pauseTitle.SetActive(active == pauseTitle);
+        victoryTitle.SetActive(active == victoryTitle);
+        defeatTitle.SetActive(active == defeatTitle);
     }
 
-    bool PointerOverUi()
+    void RefreshClock()
     {
-        return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-    }
+        int shown = GameManager.Instance.RemainingSeconds;
+        if (shown == shownSecond)
+            return;
 
-    Vector3 MouseWorld()
-    {
-        Vector3 screen = Input.mousePosition;
-        screen.z = -Camera.main.transform.position.z;
-        Vector3 world = Camera.main.ScreenToWorldPoint(screen);
-        world.z = 0f;
-        return world;
+        shownSecond = shown;
+        int minutes = shown / 60;
+        int seconds = shown % 60;
+        clockText.text = minutes.ToString("00") + ":" + seconds.ToString("00");
     }
 }

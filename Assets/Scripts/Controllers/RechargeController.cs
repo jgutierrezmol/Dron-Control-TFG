@@ -2,9 +2,8 @@ using UnityEngine;
 
 public class RechargeController : MonoBehaviour
 {
-    public string pointId = "recharge";
-    public Sprite emptySprite;
-    public Sprite occupiedSprite;
+    [SerializeField] Sprite emptySprite;
+    [SerializeField] Sprite occupiedSprite;
 
     SpriteRenderer spriteRenderer;
     int drones;

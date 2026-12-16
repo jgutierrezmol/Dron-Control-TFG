@@ -4,7 +4,7 @@ using static LevelConfig;
 
 public class DroneManager : MonoBehaviour
 {
-    public DroneController prefab;
+    [SerializeField] DroneController prefab;
 
     public static DroneManager Instance { get; private set; }
 
@@ -22,17 +22,17 @@ public class DroneManager : MonoBehaviour
     {
         unlocked = OpenSlots();
         Available = unlocked;
+        InterfaceManager.Instance.RefreshFleet();
     }
 
     int OpenSlots()
     {
-        LevelConfig level = GameManager.Instance.levelConfig;
+        LevelConfig config = GameManager.Instance.LevelConfig;
         int open = 0;
-        int count = Mathf.Min(level.drones.Length, FleetSize);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < FleetSize; i++)
         {
-            FleetSlot slot = level.drones[i];
-            if (slot.cities <= 0 || CitiesAtLevel(slot.level) >= slot.cities)
+            FleetSlot slot = config.Drones[i];
+            if (slot.Cities <= 0 || CitiesAtLevel(slot.Level) >= slot.Cities)
                 open++;
         }
         return open;
@@ -50,6 +50,7 @@ public class DroneManager : MonoBehaviour
     public void Release()
     {
         Available++;
+        InterfaceManager.Instance.RefreshFleet();
     }
 
     public DroneController Spawn(RouteData route, DroneConfig config)
@@ -69,18 +70,16 @@ public class DroneManager : MonoBehaviour
 
         unlocked = target;
         Available += grant;
+        InterfaceManager.Instance.RefreshFleet();
         AudioManager.Success();
-        Debug.Log("Nou dron disponible");
-
     }
 
     int CitiesAtLevel(int cityLevel)
     {
         int ready = 0;
-        CityController[] cities = FindObjectsOfType<CityController>();
-        for (int i = 0; i < cities.Length; i++)
+        for (int i = 0; i < CityController.GameCities.Count; i++)
         {
-            if (cities[i].level >= cityLevel)
+            if (CityController.GameCities[i].Level >= cityLevel)
                 ready++;
         }
         return ready;
@@ -91,7 +90,7 @@ public class DroneManager : MonoBehaviour
         if (a.Crashing || b.Crashing)
             return;
 
-        float seconds = a.droneConfig.repairSeconds;
+        float seconds = a.DroneConfig.RepairSeconds;
         a.MarkCrashing();
         b.MarkCrashing();
         RouteManager.Instance.RemoveRouteOf(a);
@@ -99,7 +98,6 @@ public class DroneManager : MonoBehaviour
         AudioManager.Crash();
         StartCoroutine(CrashRoutine(a, seconds));
         StartCoroutine(CrashRoutine(b, seconds));
-        Debug.Log("Col·lisió");
     }
 
     IEnumerator CrashRoutine(DroneController drone, float repairSeconds)
@@ -122,7 +120,7 @@ public class DroneManager : MonoBehaviour
 
     IEnumerator BatteryFailRoutine(DroneController drone)
     {
-        float repairSeconds = drone.droneConfig.repairSeconds;
+        float repairSeconds = drone.DroneConfig.RepairSeconds;
         RouteManager.Instance.RemoveRouteOf(drone);
         AudioManager.Crash();
         if (drone != null)
@@ -130,18 +128,17 @@ public class DroneManager : MonoBehaviour
         if (drone != null) 
             Destroy(drone.gameObject);
         yield return RepairOne(repairSeconds);
-        Debug.Log("Dron sense bateria");
     }  
      
     IEnumerator RepairOne(float seconds)
     {
         Repairing++;
+        InterfaceManager.Instance.RefreshFleet();
         yield return new WaitForSeconds(seconds);
         Repairing--;
         Release();
         if (Repairing == 0)
             AudioManager.Success();
-        Debug.Log("Dron reparat");
     }
 
 }

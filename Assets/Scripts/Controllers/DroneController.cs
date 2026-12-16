@@ -1,15 +1,19 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class DroneController : MonoBehaviour
 {
 
-    // Begin hi copia el DroneConfig de LevelConfig. Public perquè DroneManager llegeix repairSeconds.
-    [System.NonSerialized] 
-    public DroneConfig droneConfig;
+    static readonly List<DroneController> gameDrones = new List<DroneController>();
 
-    public Transform batteryFill;
-    public GameObject droneBox;
+    public static IReadOnlyList<DroneController> GameDrones => gameDrones;
+
+    // Begin hi copia el DroneConfig del nivell. No és del prefab.
+    public DroneConfig DroneConfig { get; private set; }
+
+    [SerializeField] Transform batteryFill;
+    [SerializeField] GameObject droneBox;
 
     RouteData route;
     Rigidbody2D body;
@@ -24,15 +28,15 @@ public class DroneController : MonoBehaviour
     bool stoppedByPlayer;
     bool outOfBattery;
 
-    public Sprite[] crashSprites;
-    public float crashDuration = 0.8f;
-    public Sprite[] walkSprites;
-    public float walkFrameSeconds = 0.12f;
-    public Vector3[] walkBoxOffsets;
-    public Sprite[] idleSprites;
-    public float idleFrameSeconds = 0.15f;
-    public Sprite[] landingSprites;
-    public float landingFrameSeconds = 0.05f;
+    [SerializeField] Sprite[] crashSprites;
+    [SerializeField] float crashDuration = 0.8f;
+    [SerializeField] Sprite[] walkSprites;
+    [SerializeField] float walkFrameSeconds = 0.12f;
+    [SerializeField] Vector3[] walkBoxOffsets;
+    [SerializeField] Sprite[] idleSprites;
+    [SerializeField] float idleFrameSeconds = 0.15f;
+    [SerializeField] Sprite[] landingSprites;
+    [SerializeField] float landingFrameSeconds = 0.05f;
 
     int walkFrame;
     float walkTimer;
@@ -53,7 +57,6 @@ public class DroneController : MonoBehaviour
     ResourceKind cargo;
     bool carrying;
     bool waitingForStock;
-    float rechargeTimer;
     
     bool crashing;
     bool moveSoundOn;
@@ -70,7 +73,6 @@ public class DroneController : MonoBehaviour
     public float Battery => battery;
     public bool IsStopped => stoppedByPlayer;
 
-    
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -83,11 +85,11 @@ public class DroneController : MonoBehaviour
 
     public void Begin(RouteData data, DroneConfig config)
     {
-        droneConfig = config;
+        DroneConfig = config;
         route = data;
         index = 0;
         direction = 1;
-        battery = droneConfig.batteryCapacity;
+        battery = DroneConfig.BatteryCapacity;
         speed = OutboundSpeed();
         waiting = false;
         stoppedByPlayer = false;
@@ -130,10 +132,6 @@ public class DroneController : MonoBehaviour
 
         if (waitingForStock && !stoppedByPlayer)
         {
-            rechargeTimer -= Time.deltaTime;
-            if (rechargeTimer <= 0f)
-                battery = droneConfig.batteryCapacity;
-
             if (route.origin.Stock > 0)
             {
                 waitingForStock = false;
@@ -153,6 +151,20 @@ public class DroneController : MonoBehaviour
             AdvanceIdleAnimation();
 
         RefreshBattery();
+    }
+
+    void OnEnable()
+    {
+        gameDrones.Add(this);
+        InterfaceManager.Instance.RefreshFleet();
+    }
+
+    void OnDisable()
+    {
+        gameDrones.Remove(this);
+        if (InterfaceManager.Instance == null)
+            return;
+        InterfaceManager.Instance.RefreshFleet();
     }
 
     bool IsFlying()
@@ -339,7 +351,7 @@ public class DroneController : MonoBehaviour
         if (step >= distance)
         {
             body.MovePosition(target);
-            battery -= distance * droneConfig.batteryCostPerUnit;
+            battery -= distance * DroneConfig.BatteryCostPerUnit;
             Arrive(next);
         }
         else
@@ -347,7 +359,7 @@ public class DroneController : MonoBehaviour
             Vector3 move = ((target - current).normalized) * step;
             move.z = 0f;
             body.MovePosition(current + move);
-            battery -= step * droneConfig.batteryCostPerUnit;
+            battery -= step * DroneConfig.BatteryCostPerUnit;
         }
 
         if (battery < 0f)
@@ -360,6 +372,7 @@ public class DroneController : MonoBehaviour
             return;
 
         outOfBattery = true;
+        InterfaceManager.Instance.RefreshFleet();
         DroneManager.Instance.BatteryFail(this);
     }
 
@@ -476,7 +489,6 @@ public class DroneController : MonoBehaviour
     {
         waitingForStock = true;
         keepFlySound = true;
-        rechargeTimer = droneConfig.rechargeSeconds;
         RefreshSprite();
         UpdateMoveSound();
     }
@@ -486,13 +498,13 @@ public class DroneController : MonoBehaviour
         waitKind = kind;
         waiting = true;
         waitTimer = kind == WaitKind.Recharge
-            ? droneConfig.rechargeSeconds
-            : droneConfig.loadUnloadSeconds;
+            ? DroneConfig.RechargeSeconds
+            : DroneConfig.LoadUnloadSeconds;
 
         if (kind == WaitKind.Load)
         {
             carrying = true;
-            cargo = route.origin.resource;
+            cargo = route.origin.Resource;
             ShowBox(true);
         }
         else if (kind == WaitKind.Unload)
@@ -522,12 +534,12 @@ public class DroneController : MonoBehaviour
         }
 
         waiting = false;
-        battery = droneConfig.batteryCapacity;
+        battery = DroneConfig.BatteryCapacity;
 
         if (done == WaitKind.Load)
             speed = OutboundSpeed();
         else if (done == WaitKind.Unload)
-            speed = droneConfig.speed;
+            speed = DroneConfig.Speed;
 
         waitKind = WaitKind.None;
 
@@ -564,10 +576,10 @@ public class DroneController : MonoBehaviour
 
     void RefreshBattery()
     {
-        if (batteryFill == null || droneConfig.batteryCapacity <= 0f)
+        if (batteryFill == null || DroneConfig.BatteryCapacity <= 0f)
             return;
 
-        float fraction = Mathf.Clamp01(battery / droneConfig.batteryCapacity);
+        float fraction = Mathf.Clamp01(battery / DroneConfig.BatteryCapacity);
         Vector3 scale = batteryFill.localScale;
         scale.x = batteryFullWidth * fraction;
         batteryFill.localScale = scale;
@@ -575,14 +587,13 @@ public class DroneController : MonoBehaviour
 
     float OutboundSpeed()
     {
-        CityController[] cities = FindObjectsOfType<CityController>();
-        foreach (CityController city in cities)
+        foreach (CityController city in CityController.GameCities)
         {
-            if (city != route.destination && route.destination.level < city.level)
-                return droneConfig.speed * droneConfig.deliverySpeedBonus;
+            if (city != route.destination && route.destination.Level < city.Level)
+                return DroneConfig.Speed * DroneConfig.DeliverySpeedBonus;
         }
 
-        return droneConfig.speed;
+        return DroneConfig.Speed;
     }
 
     void SetSprite(Sprite sprite)
@@ -625,7 +636,6 @@ public class DroneController : MonoBehaviour
             ColliderDistance2D gap = mine.Distance(other);
             if (!gap.isOverlapped)
             {
-                Debug.Log("Alerta de proximitat");
                 if (GetInstanceID() < otherDrone.GetInstanceID())
                     AudioManager.BeginAlarm();
                 return;
@@ -674,6 +684,7 @@ public class DroneController : MonoBehaviour
         waiting = false;
         waitingForStock = false;
         stoppedByPlayer = false;
+        InterfaceManager.Instance.RefreshFleet();
         route = null;
 
         if (droneBox != null)
@@ -711,13 +722,6 @@ public class DroneController : MonoBehaviour
         crashing = true;
     }
 
-    public bool BlocksClick(Vector3 world)
-    {
-        if (outOfBattery || crashing || animatingLanding)
-            return false;
-        return HitsBody(world);
-    }
-
     public bool HandleClick(Vector3 world)
     {
         if (outOfBattery || crashing || animatingLanding || !HitsBody(world))
@@ -737,10 +741,11 @@ public class DroneController : MonoBehaviour
         RefreshSprite();
         UpdateMoveSound();
         UpdateWaitSound();
+        InterfaceManager.Instance.RefreshFleet();
     }
 
     bool HitsBody(Vector3 world)
     {
-        return Vector2.Distance(world, transform.position) <= 0.71f;
+        return GetComponent<Collider2D>().OverlapPoint(world);
     }
 }

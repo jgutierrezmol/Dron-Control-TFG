@@ -1,21 +1,29 @@
 using TMPro;
 using UnityEngine;
+using System.Collections.Generic;
+using static LevelConfig;
 
 public class CityController : MonoBehaviour
 {
-    public string pointId;
-    public int level = 1;
+
+    static readonly List<CityController> gameCities = new List<CityController>();
+
+    public static IReadOnlyList<CityController> GameCities => gameCities;
+
+    [SerializeField] int level = 1;
+
+    public int Level => level;
 
     [Header("Muntatge (prefab o fill de l'escena)")]
-    public GameObject level1Visual;
-    public GameObject level2Visual;
-    public GameObject level3Visual;
+    [SerializeField] GameObject level1Visual;
+    [SerializeField] GameObject level2Visual;
+    [SerializeField] GameObject level3Visual;
 
     [Header("Indicadors")]
-    public SpriteRenderer grainIcon;
-    public TextMeshPro grainCount;
-    public SpriteRenderer coalIcon;
-    public TextMeshPro coalCount;
+    [SerializeField] SpriteRenderer grainIcon;
+    [SerializeField] TextMeshPro grainCount;
+    [SerializeField] SpriteRenderer coalIcon;
+    [SerializeField] TextMeshPro coalCount;
 
     [SerializeField] int grain;
     [SerializeField] int coal;
@@ -26,9 +34,6 @@ public class CityController : MonoBehaviour
     public int Grain => grain;
     public int Coal => coal;
 
-    public int GrainNeed => GameManager.Instance.levelConfig.grainPerLevel[level - 1];
-    public int CoalNeed => GameManager.Instance.levelConfig.coalPerLevel[level - 1];
-
     public bool IsComplete { get; private set; }
 
     void Start() 
@@ -37,34 +42,19 @@ public class CityController : MonoBehaviour
         level1Visual = Place(level1Visual);
         level2Visual = Place(level2Visual);
         level3Visual = Place(level3Visual);
-        StripColliders(level1Visual);
-        StripColliders(level2Visual);
-        StripColliders(level3Visual);
         ready = true;
         ApplySprite();
     }
 
-    void OnValidate()
+    void OnEnable()
     {
-        int target = TargetLevel();
-        if (target >= 1)
-            level = Mathf.Clamp(level, 1, target);
-        if (!ready)
-            return;
-
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.delayCall += ApplyFromInspector;
-#endif
+        gameCities.Add(this);
     }
 
-#if UNITY_EDITOR
-    void ApplyFromInspector()
+    void OnDisable()
     {
-        if (this == null || !ready)
-            return;
-        ApplySprite();
+        gameCities.Remove(this);
     }
-#endif
 
     GameObject Place(GameObject visual)
     {
@@ -89,25 +79,21 @@ public class CityController : MonoBehaviour
         else
             return;
 
-        LevelConfig levelConfig = GameManager.Instance.levelConfig;
-        int index = level - 1;
-        if (grain >= levelConfig.grainPerLevel[index] && coal >= levelConfig.coalPerLevel[index])
+        LevelConfig levelConfig = GameManager.Instance.LevelConfig;
+        CityQuota demand = levelConfig.Demand(level);
+        if (grain >= demand.Grain && coal >= demand.Coal)
         {
-            if (level < levelConfig.targetCityLevel)
+            if (level < levelConfig.MaxCityLevel)
             {
                 level++;
                 grain = 0;
                 coal = 0;
                 ApplySprite();
-                Debug.Log(pointId + " puja a nivell " + level);
                 AudioManager.Success();
                 DroneManager.Instance.OnCityLevelChanged();
             }
             else
-            {
                 IsComplete = true;
-                Debug.Log(pointId + " ha finalitzat el nivell " + level);
-            }
         }
 
         RefreshBadges();
@@ -126,7 +112,6 @@ public class CityController : MonoBehaviour
                 level3Visual.SetActive(target >= 1 && level >= target);
             if (spriteRenderer != null)
                 spriteRenderer.enabled = false;
-            FitCollider(ActiveVisual());
         }
 
         RefreshBadges();
@@ -137,8 +122,11 @@ public class CityController : MonoBehaviour
         if (!ready)
             return;
 
-        SetIndicator(grainIcon, grainCount, (GrainNeed - grain).ToString() , GrainNeed - grain > 0);
-        SetIndicator(coalIcon, coalCount, (CoalNeed - coal).ToString() , CoalNeed - coal > 0);
+        CityQuota demand = GameManager.Instance.LevelConfig.Demand(level);
+        SetIndicator(grainIcon, grainCount, (demand.Grain - grain).ToString(), demand.Grain - grain > 0);
+        SetIndicator(coalIcon, coalCount, (demand.Coal - coal).ToString(), demand.Coal - coal > 0);
+        
+        FitCollider(ActiveVisual());
     }
 
     void SetIndicator(SpriteRenderer icon, TextMeshPro label, string value, bool visible)
@@ -171,27 +159,9 @@ public class CityController : MonoBehaviour
 
     int TargetLevel()
     {
-        LevelConfig config = GameManager.Instance != null ? GameManager.Instance.levelConfig : null;
-        if (config == null)
-        {
-            GameManager manager = FindObjectOfType<GameManager>();
-            if (manager != null)
-                config = manager.levelConfig;
-        }
-
-        return config != null ? config.targetCityLevel : 0;
+        return GameManager.Instance.LevelConfig.MaxCityLevel;
     }
-
-    void StripColliders(GameObject visual)
-    {
-        if (visual == null)
-            return;
-
-        Collider2D[] colliders = visual.GetComponentsInChildren<Collider2D>(true);
-        for (int i = 0; i < colliders.Length; i++)
-            colliders[i].enabled = false;
-    }
-
+    
     void FitCollider(GameObject visual)
     {
         if (visual == null)
@@ -218,6 +188,11 @@ public class CityController : MonoBehaviour
         if (!hasBounds)
             return;
 
+        if (grainIcon != null && grainIcon.gameObject.activeInHierarchy && grainIcon.sprite != null)
+            world.Encapsulate(grainIcon.bounds);
+        if (coalIcon != null && coalIcon.gameObject.activeInHierarchy && coalIcon.sprite != null)
+            world.Encapsulate(coalIcon.bounds);
+
         Vector3 scale = transform.lossyScale;
         float scaleX = Mathf.Approximately(scale.x, 0f) ? 1f : Mathf.Abs(scale.x);
         float scaleY = Mathf.Approximately(scale.y, 0f) ? 1f : Mathf.Abs(scale.y);
@@ -238,5 +213,6 @@ public class CityController : MonoBehaviour
 
         circle.offset = center;
         circle.radius = 0.5f * Mathf.Max(size.x, size.y);
+
     }
 }

@@ -4,16 +4,17 @@ using UnityEngine;
 public enum ResourceKind
 {
     Grain,
-    Coal,
-    Manufactured
+    Coal
+    //Manufactured // Mapa 2
 }
 
 public class ProductionController : MonoBehaviour
 {
-    public string pointId;
-    public ResourceKind resource;
-    public SpriteRenderer stockIcon;
-    public TextMeshPro stockCount;
+    [SerializeField] ResourceKind resource;
+    [SerializeField] SpriteRenderer stockIcon;
+    [SerializeField] TextMeshPro stockCount;
+
+    public ResourceKind Resource => resource;
 
     [SerializeField] int stock;
     float regenTimer;
@@ -21,14 +22,14 @@ public class ProductionController : MonoBehaviour
     public int Stock => stock;
     void Start()
     {
-        stock = GameManager.Instance.levelConfig.maxStock;
+        stock = GameManager.Instance.LevelConfig.MaxStock;
         regenTimer = 0f;
         RefreshBadge();
     }
 
     void Update()
     {
-        int maxStock = GameManager.Instance.levelConfig.maxStock;
+        int maxStock = GameManager.Instance.LevelConfig.MaxStock;
         if (stock >= maxStock)
         {
             regenTimer = 0f;
@@ -36,13 +37,12 @@ public class ProductionController : MonoBehaviour
         }
 
         regenTimer += Time.deltaTime;
-        if (regenTimer >= GameManager.Instance.levelConfig.stockRegenSeconds)
+        if (regenTimer >= GameManager.Instance.LevelConfig.StockRegenSeconds)
         {
             regenTimer = 0f;
             stock++;
+            RefreshBadge();
         }
-
-        RefreshBadge();
     }
 
     public bool TryTake()
@@ -60,7 +60,7 @@ public class ProductionController : MonoBehaviour
         if (stockCount == null)
             return;
 
-        int maxStock = GameManager.Instance.levelConfig.maxStock;
+        int maxStock = GameManager.Instance.LevelConfig.MaxStock;
         stockCount.text = stock + "/" + maxStock;
         
     }

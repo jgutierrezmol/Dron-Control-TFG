@@ -11,25 +11,25 @@ public class AudioManager : MonoBehaviour
     int movingDrones;
     int waitingDrones;
 
-    public bool muted;
-    [Range(0f, 1f)] public float musicVolume = 1f;
-    public AudioClip menuMusic;
+    [SerializeField] bool muted;
+    [SerializeField] [Range(0f, 1f)] float musicVolume = 1f;
+    [SerializeField] AudioClip menuMusic;
 
-    public AudioClip pointClip;
-    public AudioClip routeClip;
-    public AudioClip deleteClip;
-    public AudioClip errorClip;
-    public AudioClip takeOffClip;
-    public AudioClip landingClip;
-    public AudioClip rechargeClip;
-    public AudioClip alarmClip;
-    public AudioClip crashClip;
-    public AudioClip lastSecondsClip;
-    public AudioClip victoryClip;
-    public AudioClip failClip;
-    public AudioClip successClip;
-    public AudioClip moveClip;
-    public AudioClip waitClip;
+    [SerializeField] AudioClip pointClip;
+    [SerializeField] AudioClip routeClip;
+    [SerializeField] AudioClip deleteClip;
+    [SerializeField] AudioClip errorClip;
+    [SerializeField] AudioClip takeOffClip;
+    [SerializeField] AudioClip landingClip;
+    [SerializeField] AudioClip rechargeClip;
+    [SerializeField] AudioClip alarmClip;
+    [SerializeField] AudioClip crashClip;
+    [SerializeField] AudioClip lastSecondsClip;
+    [SerializeField] AudioClip victoryClip;
+    [SerializeField] AudioClip failClip;
+    [SerializeField] AudioClip successClip;
+    [SerializeField] AudioClip moveClip;
+    [SerializeField] AudioClip waitClip;
 
     AudioSource source;
     AudioSource musicSource;
@@ -107,8 +107,6 @@ public class AudioManager : MonoBehaviour
     }
 
     public static void Recharge() { Play(Instance != null ? Instance.rechargeClip : null); }
-    //public static void Alarm() { Play(Instance != null ? Instance.alarmClip : null); }
-     
     public static void BeginAlarm()
     { 
         if (Instance == null || Instance.muted || Instance.alarmClip == null)

@@ -5,7 +5,12 @@ using UnityEngine.EventSystems;
 public class RouteManager : MonoBehaviour
 {
 
-    public Sprite beaconSprite;
+    [SerializeField] Sprite beaconSprite;
+    [SerializeField] float lineWidth = 0.12f;
+    [SerializeField] float beaconScale = 0.5f;
+    [SerializeField] float waypointPickRadius = 0.4f;
+    [SerializeField] float routePickRadius = 0.25f;
+    [SerializeField] Material lineMaterial;
 
     readonly List<RouteData> routes = new List<RouteData>();
     readonly List<LineRenderer> lines = new List<LineRenderer>();
@@ -21,7 +26,6 @@ public class RouteManager : MonoBehaviour
     int dragRoute = -1;
     int dragPoint = -1;
     Vector3 dragStart;
-    Material lineMaterial;
     LayerMask restrictedMask;
 
     public static RouteManager Instance { get; private set; }
@@ -30,11 +34,6 @@ public class RouteManager : MonoBehaviour
     {
         Instance = this;
         restrictedMask = LayerMask.GetMask("Restricted");
-        Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
-        if (shader == null)
-            shader = Shader.Find("Sprites/Default");
-        lineMaterial = new Material(shader);
-
         preview = CreateLine("RoutePreview");
         preview.gameObject.SetActive(false);
     }
@@ -53,7 +52,6 @@ public class RouteManager : MonoBehaviour
         {
             routes[dragRoute].points[dragPoint] = world;
             waypointViews[dragRoute][dragPoint].position = world;
-            //ApplyLine(lines[dragRoute], routes[dragRoute].points, Color.yellow);
             bool valid = IsRouteValid(routes[dragRoute].points, routes[dragRoute].recharges);
             Color color = valid ? Color.yellow : new Color(1f, 0.15f, 0.15f);
             ApplyLine(lines[dragRoute], routes[dragRoute].points, color);
@@ -73,17 +71,14 @@ public class RouteManager : MonoBehaviour
 
         if (building)
             UpdatePreview(world);
-        else
-            preview.gameObject.SetActive(false);
-
-        RepaintRoutes();
     }
 
     void OnLeftClick(Vector3 world)
     {
-        if (ClickHitsDrone(world))
+        if (ClickDrone(world))
         {
             selected = -1;
+            RepaintRoutes();
             return;
         }
 
@@ -95,6 +90,7 @@ public class RouteManager : MonoBehaviour
             dragRoute = routeIndex;
             dragPoint = pointIndex;
             dragStart = routes[routeIndex].points[pointIndex];
+            RepaintRoutes();
             return;
         }
 
@@ -104,6 +100,7 @@ public class RouteManager : MonoBehaviour
             if (near >= 0 && FindProduction(world) == null)
             {
                 selected = near;
+                RepaintRoutes();
                 return;
             }
 
@@ -112,20 +109,18 @@ public class RouteManager : MonoBehaviour
             {
                 selected = -1;
                 StartDraft(production, world);
+                RepaintRoutes();
                 return;
             }
 
             selected = -1;
+            RepaintRoutes();
             return;
         }
 
         if (FindProduction(world) != null)
             return;
 
-        if (Vector3.Distance(world, draftPoints[draftPoints.Count - 1]) < 0.2f)
-            return;
-
-        //sols es pinten las balises si son valides
         RechargeController station = FindStation(world);
         if (station != null)
         {
@@ -152,8 +147,7 @@ public class RouteManager : MonoBehaviour
             return;
         }
 
-        draftPoints.RemoveAt(draftPoints.Count - 1);
-        draftRecharge.RemoveAt(draftRecharge.Count - 1);
+        RemoveLastDraftPoint();
     }
 
     void StartDraft(ProductionController production, Vector3 world)
@@ -174,7 +168,6 @@ public class RouteManager : MonoBehaviour
         if (!IsRouteValid(draftPoints, draftRecharge))
         {
             RemoveLastDraftPoint();
-            Debug.Log("Ruta no vàlida");
             AudioManager.Error();
             return;
         }
@@ -182,7 +175,6 @@ public class RouteManager : MonoBehaviour
         if (!DroneManager.Instance.TryAssign())
         {
             RemoveLastDraftPoint();
-            Debug.Log("No hi ha dron lliure");
             AudioManager.Error();
             return;
         }
@@ -193,7 +185,7 @@ public class RouteManager : MonoBehaviour
         data.points.AddRange(draftPoints);
         data.recharges.AddRange(draftRecharge);
 
-        DroneConfig config = GameManager.Instance.levelConfig.droneConfig;
+        DroneConfig config = GameManager.Instance.LevelConfig.DroneConfig;
         data.drone = DroneManager.Instance.Spawn(data, config);
 
         routes.Add(data);
@@ -201,6 +193,7 @@ public class RouteManager : MonoBehaviour
         waypointViews.Add(CreateWaypoints(routes.Count - 1));
         AudioManager.Route();
         ClearDraft();
+        RepaintRoutes();
     }
 
     void TryAddDraftPoint(Vector3 position, bool recharge)
@@ -211,7 +204,6 @@ public class RouteManager : MonoBehaviour
         if (!IsRouteValid(draftPoints, draftRecharge))
         {
             RemoveLastDraftPoint();
-            Debug.Log("Ruta no vàlida");
             AudioManager.Error();
             return;
         }
@@ -250,6 +242,7 @@ public class RouteManager : MonoBehaviour
         waypointViews.RemoveAt(selected);
         DroneManager.Instance.Release();
         selected = -1;
+        RepaintRoutes();
     }
 
     public void RemoveRouteOf(DroneController drone)
@@ -273,7 +266,7 @@ public class RouteManager : MonoBehaviour
                 dragRoute = -1;
             else if (dragRoute > i)
                 dragRoute--;
-
+            RepaintRoutes();
             return;
         }
     }
@@ -290,6 +283,7 @@ public class RouteManager : MonoBehaviour
 
         dragRoute = -1;
         dragPoint = -1;
+        RepaintRoutes();
     }
 
     void UpdatePreview(Vector3 world)
@@ -306,11 +300,8 @@ public class RouteManager : MonoBehaviour
             recharge = true;
         }
 
-        if (Vector3.Distance(extra, show[show.Count - 1]) > 0.05f)
-        {
-            show.Add(extra);
-            flags.Add(recharge);
-        }
+        show.Add(extra);
+        flags.Add(recharge);
 
         preview.gameObject.SetActive(true);
         Color color = IsRouteValid(show, flags)
@@ -344,7 +335,7 @@ public class RouteManager : MonoBehaviour
             renderer.sprite = beaconSprite;
             renderer.sortingLayerName = "Routes";
             renderer.sortingOrder = 1;
-            go.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+            go.transform.localScale = new Vector3(beaconScale, beaconScale, beaconScale);
             views[i] = go.transform;
         }
 
@@ -355,7 +346,7 @@ public class RouteManager : MonoBehaviour
     {
         routeIndex = -1;
         pointIndex = -1;
-        float best = 0.4f;
+        float best = waypointPickRadius;
 
         for (int r = 0; r < routes.Count; r++)
         {
@@ -384,9 +375,9 @@ public class RouteManager : MonoBehaviour
         go.transform.SetParent(transform);
         LineRenderer line = go.AddComponent<LineRenderer>();
         line.useWorldSpace = true;
-        line.material = lineMaterial;
-        line.startWidth = 0.12f;
-        line.endWidth = 0.12f;
+        line.sharedMaterial = lineMaterial;
+        line.startWidth = lineWidth;
+        line.endWidth = lineWidth;
         line.numCapVertices = 4;
         line.sortingLayerName = "Routes";
         line.sortingOrder = 0;
@@ -433,17 +424,17 @@ public class RouteManager : MonoBehaviour
 
     bool BatteryOk(List<Vector3> points, List<bool> recharges)
     {
-        DroneConfig droneConfig = GameManager.Instance.levelConfig.droneConfig;
+        DroneConfig droneConfig = GameManager.Instance.LevelConfig.DroneConfig;
 
-        float battery = droneConfig.batteryCapacity;
+        float battery = droneConfig.BatteryCapacity;
         for (int i = 0; i < points.Count - 1; i++)
         {
-            float cost = Distance(points[i], points[i + 1]) * droneConfig.batteryCostPerUnit;
+            float cost = Distance(points[i], points[i + 1]) * droneConfig.BatteryCostPerUnit;
             battery -= cost;
             if (battery < 0f)
                 return false;
             if (recharges[i + 1])
-                battery = droneConfig.batteryCapacity;
+                battery = droneConfig.BatteryCapacity;
         }
 
         return true;
@@ -457,7 +448,7 @@ public class RouteManager : MonoBehaviour
             List<Vector3> points = routes[r].points;
             for (int i = 0; i < points.Count - 1; i++)
             {
-                if (DistanceToSegment(point, points[i], points[i + 1]) <= 0.25f)
+                if (DistanceToSegment(point, points[i], points[i + 1]) <= routePickRadius)
                     return r;
             }
         }
@@ -498,12 +489,11 @@ public class RouteManager : MonoBehaviour
 
         return null;
     }
-    bool ClickHitsDrone(Vector3 world)
+    bool ClickDrone(Vector3 world)
     {
-        DroneController[] drones = FindObjectsOfType<DroneController>();
-        for (int i = 0; i < drones.Length; i++)
+        for (int i = 0; i < DroneController.GameDrones.Count; i++)
         {
-            if (drones[i].BlocksClick(world))
+            if (DroneController.GameDrones[i].HandleClick(world))
                 return true;
         }
 
