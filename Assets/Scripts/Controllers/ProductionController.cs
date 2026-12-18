@@ -5,24 +5,22 @@ public enum ResourceKind
 {
     Grain,
     Coal
-    //Manufactured // Mapa 2
 }
 
 public class ProductionController : MonoBehaviour
 {
     [SerializeField] ResourceKind resource;
-    [SerializeField] SpriteRenderer stockIcon;
     [SerializeField] TextMeshPro stockCount;
 
     public ResourceKind Resource => resource;
 
-    [SerializeField] int stock;
     float regenTimer;
 
-    public int Stock => stock;
+    public int Stock { get; private set; }
+
     void Start()
     {
-        stock = GameManager.Instance.LevelConfig.MaxStock;
+        Stock = GameManager.Instance.LevelConfig.MaxStock;
         regenTimer = 0f;
         RefreshBadge();
     }
@@ -30,7 +28,7 @@ public class ProductionController : MonoBehaviour
     void Update()
     {
         int maxStock = GameManager.Instance.LevelConfig.MaxStock;
-        if (stock >= maxStock)
+        if (Stock >= maxStock)
         {
             regenTimer = 0f;
             return;
@@ -40,17 +38,17 @@ public class ProductionController : MonoBehaviour
         if (regenTimer >= GameManager.Instance.LevelConfig.StockRegenSeconds)
         {
             regenTimer = 0f;
-            stock++;
+            Stock++;
             RefreshBadge();
         }
     }
 
     public bool TryTake()
     {
-        if (stock <= 0)
+        if (Stock <= 0)
             return false;
 
-        stock--;
+        Stock--;
         RefreshBadge();
         return true;
     }
@@ -61,7 +59,7 @@ public class ProductionController : MonoBehaviour
             return;
 
         int maxStock = GameManager.Instance.LevelConfig.MaxStock;
-        stockCount.text = stock + "/" + maxStock;
+        stockCount.text = Stock + "/" + maxStock;
         
     }
 }

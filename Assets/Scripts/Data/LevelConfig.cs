@@ -3,7 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "LevelConfig", menuName = "Dron Control/Level Config")]
 public class LevelConfig : ScriptableObject
 {
-    //permet configurar les condicions de desbloqueig per cada mapa. Cities i level = 0 --> actiu desde l'inici. Cities = 1 i level = 2 --> actiu quan una ciutat arribi al nivell 2
+    // Condicions de desbloqueig: Cities és quantes ciutats han arribat, com a mínim, al nivell marcat a Level. 
     [System.Serializable]
     public struct FleetSlot
     {

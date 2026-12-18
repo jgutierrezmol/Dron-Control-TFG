@@ -1,6 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
-using static LevelConfig;
 
 public class DroneManager : MonoBehaviour
 {
@@ -10,9 +10,11 @@ public class DroneManager : MonoBehaviour
 
     public int Repairing { get; private set; }
 
-    public const int FleetSize = 4;
     int unlocked;
     public int Available { get; private set; }
+
+    public readonly List<DroneController> Drones = new List<DroneController>();
+     
     void Awake()
     {
         Instance = this;
@@ -29,33 +31,29 @@ public class DroneManager : MonoBehaviour
     {
         LevelConfig config = GameManager.Instance.LevelConfig;
         int open = 0;
-        for (int i = 0; i < FleetSize; i++)
+        for (int i = 0; i < config.Drones.Length; i++)
         {
-            FleetSlot slot = config.Drones[i];
-            if (slot.Cities <= 0 || CitiesAtLevel(slot.Level) >= slot.Cities)
+            LevelConfig.FleetSlot slot = config.Drones[i];
+            if (slot.Cities > 0 && CitiesAtLevel(slot.Level) >= slot.Cities)
                 open++;
         }
         return open;
     }
 
-    public bool TryAssign()
-    {
-        if (Available <= 0)
-            return false;
-
-        Available--;
-        return true;
-    }
-
+    
     public void Release()
     {
         Available++;
         InterfaceManager.Instance.RefreshFleet();
     }
 
-    public DroneController Spawn(RouteData route, DroneConfig config)
+    public DroneController Assign(RouteData route, DroneConfig config)
     {
-        DroneController drone = Instantiate(prefab, route.points[0], Quaternion.identity);
+        if (Available <= 0)
+            return null;
+
+        Available--;
+        var drone = Instantiate(prefab, route.points[0], Quaternion.identity);
         drone.Begin(route, config);
         route.drone = drone;
         return drone;
@@ -110,26 +108,6 @@ public class DroneManager : MonoBehaviour
     }
 
 
-    public void BatteryFail(DroneController drone)
-    {
-        if (drone == null || drone.Crashing)
-            return;
-
-        StartCoroutine(BatteryFailRoutine(drone));
-    }
-
-    IEnumerator BatteryFailRoutine(DroneController drone)
-    {
-        float repairSeconds = drone.DroneConfig.RepairSeconds;
-        RouteManager.Instance.RemoveRouteOf(drone);
-        AudioManager.Crash();
-        if (drone != null)
-            yield return drone.StartCoroutine(drone.PlayCrashAnimation());
-        if (drone != null) 
-            Destroy(drone.gameObject);
-        yield return RepairOne(repairSeconds);
-    }  
-     
     IEnumerator RepairOne(float seconds)
     {
         Repairing++;

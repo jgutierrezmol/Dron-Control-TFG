@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
-using static LevelConfig;
 
 public class CityController : MonoBehaviour
 {
@@ -14,35 +13,29 @@ public class CityController : MonoBehaviour
 
     public int Level => level;
 
-    [Header("Muntatge (prefab o fill de l'escena)")]
+    [Header("Prefab ciutats")]
     [SerializeField] GameObject level1Visual;
     [SerializeField] GameObject level2Visual;
     [SerializeField] GameObject level3Visual;
 
-    [Header("Indicadors")]
+    [Header("Gra")]
     [SerializeField] SpriteRenderer grainIcon;
     [SerializeField] TextMeshPro grainCount;
+    [SerializeField] int grain;
+
+    [Header("Carbó")]
     [SerializeField] SpriteRenderer coalIcon;
     [SerializeField] TextMeshPro coalCount;
-
-    [SerializeField] int grain;
     [SerializeField] int coal;
 
-    SpriteRenderer spriteRenderer;
-    bool ready;
-
-    public int Grain => grain;
-    public int Coal => coal;
 
     public bool IsComplete { get; private set; }
 
     void Start() 
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
         level1Visual = Place(level1Visual);
         level2Visual = Place(level2Visual);
         level3Visual = Place(level3Visual);
-        ready = true;
         ApplySprite();
     }
 
@@ -58,10 +51,10 @@ public class CityController : MonoBehaviour
 
     GameObject Place(GameObject visual)
     {
-        if (visual == null || visual.scene.IsValid())
+        if (visual == null)
             return visual;
 
-        GameObject instance = Instantiate(visual, transform);
+        var instance = Instantiate(visual, transform);
         instance.transform.localPosition = Vector3.zero;
         instance.transform.localRotation = Quaternion.identity;
         return instance;
@@ -76,11 +69,9 @@ public class CityController : MonoBehaviour
             grain++;
         else if (kind == ResourceKind.Coal)
             coal++;
-        else
-            return;
 
         LevelConfig levelConfig = GameManager.Instance.LevelConfig;
-        CityQuota demand = levelConfig.Demand(level);
+        LevelConfig.CityQuota demand = levelConfig.Demand(level);
         if (grain >= demand.Grain && coal >= demand.Coal)
         {
             if (level < levelConfig.MaxCityLevel)
@@ -105,13 +96,10 @@ public class CityController : MonoBehaviour
         {
             if (level1Visual != null)
                 level1Visual.SetActive(level <= 1);
-            int target = TargetLevel();
             if (level2Visual != null)
-                level2Visual.SetActive(target >= 1 && level > 1 && level < target);
+                level2Visual.SetActive(level == 2);
             if (level3Visual != null)
-                level3Visual.SetActive(target >= 1 && level >= target);
-            if (spriteRenderer != null)
-                spriteRenderer.enabled = false;
+                level3Visual.SetActive(level >= 3);
         }
 
         RefreshBadges();
@@ -119,14 +107,9 @@ public class CityController : MonoBehaviour
 
     void RefreshBadges()
     {
-        if (!ready)
-            return;
-
-        CityQuota demand = GameManager.Instance.LevelConfig.Demand(level);
+        LevelConfig.CityQuota demand = GameManager.Instance.LevelConfig.Demand(level);
         SetIndicator(grainIcon, grainCount, (demand.Grain - grain).ToString(), demand.Grain - grain > 0);
         SetIndicator(coalIcon, coalCount, (demand.Coal - coal).ToString(), demand.Coal - coal > 0);
-        
-        FitCollider(ActiveVisual());
     }
 
     void SetIndicator(SpriteRenderer icon, TextMeshPro label, string value, bool visible)
@@ -148,71 +131,4 @@ public class CityController : MonoBehaviour
         root.SetActive(visible);
     }
 
-    GameObject ActiveVisual()
-    {
-        if (level <= 1)
-            return level1Visual;
-        if (level < TargetLevel())
-            return level2Visual;
-        return level3Visual;
-    }
-
-    int TargetLevel()
-    {
-        return GameManager.Instance.LevelConfig.MaxCityLevel;
-    }
-    
-    void FitCollider(GameObject visual)
-    {
-        if (visual == null)
-            return;
-
-        SpriteRenderer[] renderers = visual.GetComponentsInChildren<SpriteRenderer>();
-        bool hasBounds = false;
-        Bounds world = new Bounds();
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (!renderers[i].enabled || renderers[i].sprite == null)
-                continue;
-            if (!hasBounds)
-            {
-                world = renderers[i].bounds;
-                hasBounds = true;
-            }
-            else
-            {
-                world.Encapsulate(renderers[i].bounds);
-            }
-        }
-
-        if (!hasBounds)
-            return;
-
-        if (grainIcon != null && grainIcon.gameObject.activeInHierarchy && grainIcon.sprite != null)
-            world.Encapsulate(grainIcon.bounds);
-        if (coalIcon != null && coalIcon.gameObject.activeInHierarchy && coalIcon.sprite != null)
-            world.Encapsulate(coalIcon.bounds);
-
-        Vector3 scale = transform.lossyScale;
-        float scaleX = Mathf.Approximately(scale.x, 0f) ? 1f : Mathf.Abs(scale.x);
-        float scaleY = Mathf.Approximately(scale.y, 0f) ? 1f : Mathf.Abs(scale.y);
-        Vector2 center = transform.InverseTransformPoint(world.center);
-        Vector2 size = new Vector2(world.size.x / scaleX, world.size.y / scaleY);
-
-        BoxCollider2D box = GetComponent<BoxCollider2D>();
-        if (box != null)
-        {
-            box.offset = center;
-            box.size = size;
-            return;
-        }
-
-        CircleCollider2D circle = GetComponent<CircleCollider2D>();
-        if (circle == null)
-            return;
-
-        circle.offset = center;
-        circle.radius = 0.5f * Mathf.Max(size.x, size.y);
-
-    }
 }

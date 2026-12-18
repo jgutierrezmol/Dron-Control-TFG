@@ -31,7 +31,7 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         timeRemaining = levelConfig.LevelDurationSeconds;
-        FindObjectOfType<DroneManager>().Configure();
+        DroneManager.Instance.Configure();
         TimeManager.Instance.Apply(1f);
         AudioManager.PlayMusic(levelConfig.Music);
     }
@@ -71,17 +71,14 @@ public class GameManager : MonoBehaviour
 
         if (InterfaceManager.Instance.MenuOpen)
             return;
-
+    
         if (State == MatchState.Paused)
         {
-            State = MatchState.Playing;
-            TimeManager.Instance.Apply(lastScale);
+            Resume();
             return;
         }
 
         lastScale = TimeManager.Instance.CurrentScale;
-        if (lastScale <= 0f)
-            lastScale = 1f;
         State = MatchState.Paused;
         TimeManager.Instance.Apply(0f);
     }
@@ -94,14 +91,10 @@ public class GameManager : MonoBehaviour
         if (State == MatchState.Playing)
         {
             lastScale = TimeManager.Instance.CurrentScale;
-            if (lastScale <= 0f)
-                lastScale = 1f;
             State = MatchState.Paused;
             TimeManager.Instance.Apply(0f);
         }
     }
-
-
 
     public void SetPlayingSpeed(float scale)
     {
@@ -134,7 +127,7 @@ public class GameManager : MonoBehaviour
 
     bool CitiesReachedTarget()
     {
-        foreach (CityController city in CityController.GameCities)
+        foreach (var city in CityController.GameCities)
         {
             if (!city.IsComplete)
                 return false;
@@ -147,7 +140,7 @@ public class GameManager : MonoBehaviour
     {
         int score = 1;
         float fraction = timeRemaining / levelConfig.LevelDurationSeconds;
-        foreach(var time in levelConfig.ScoreTimes)
+        foreach (var time in levelConfig.ScoreTimes)
         {
             if (fraction >= time)
                 score++;
@@ -156,12 +149,8 @@ public class GameManager : MonoBehaviour
         return score;
     }
 
-
-    public void Follow()
+    public void Resume()
     {
-        if (State != MatchState.Paused)
-            return;
-
         State = MatchState.Playing;
         TimeManager.Instance.Apply(lastScale);
     }

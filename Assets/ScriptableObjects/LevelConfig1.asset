@@ -31,10 +31,10 @@ MonoBehaviour:
   - cities: 1
     level: 3
   maxStock: 3
-  stockRegenSeconds: 10
+  stockRegenSeconds: 5
   cityDemands:
-  - grain: 4
-    coal: 4
+  - grain: 1
+    coal: 0
   - grain: 6
     coal: 6
   - grain: 8

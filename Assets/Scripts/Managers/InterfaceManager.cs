@@ -69,7 +69,7 @@ public class InterfaceManager : MonoBehaviour
 
         if (MenuOpen)
         {
-            Follow();
+            Resume();
             return;
         }
 
@@ -88,10 +88,10 @@ public class InterfaceManager : MonoBehaviour
         matchMenu.SetActive(true);
     }
 
-    public void Follow()
+    public void Resume()
     {
         matchMenu.SetActive(false);
-        GameManager.Instance.Follow();
+        GameManager.Instance.Resume();
     }
 
     public void Repeat()
@@ -144,11 +144,9 @@ public class InterfaceManager : MonoBehaviour
     {
         int flying = 0;
         int stopped = 0;
-        for (int i = 0; i < DroneController.GameDrones.Count; i++)
+        for (int i = 0; i < DroneManager.Instance.Drones.Count; i++)
         {
-            if (DroneController.GameDrones[i].OutOfBattery)
-                continue;
-            if (DroneController.GameDrones[i].IsStopped)
+            if (DroneManager.Instance.Drones[i].IsStopped)
                 stopped++;
             else
                 flying++;
@@ -156,29 +154,28 @@ public class InterfaceManager : MonoBehaviour
 
         int repairing = DroneManager.Instance.Repairing;
         int available = DroneManager.Instance.Available;
-        int used = 0;
 
-        for (int i = 0; i < fleetSlots.Length; i++)
+        for (int indexFleet = 0; indexFleet < fleetSlots.Length; indexFleet++)
         {
             Sprite sprite;
             string label;
 
-            if (used < flying)
+            if (indexFleet < flying)
             {
                 sprite = flyingSprite;
                 label = flyingLabel;
             }
-            else if (used < flying + stopped)
+            else if (indexFleet < flying + stopped)
             {
                 sprite = stoppedSprite;
                 label = stoppedLabel;
             }
-            else if (used < flying + stopped + repairing)
+            else if (indexFleet < flying + stopped + repairing)
             {
                 sprite = repairingSprite;
                 label = repairingLabel;
             }
-            else if (used < flying + stopped + repairing + available)
+            else if (indexFleet < flying + stopped + repairing + available)
             {
                 sprite = freeSprite;
                 label = freeLabel;
@@ -189,12 +186,13 @@ public class InterfaceManager : MonoBehaviour
                 label = lockedLabel;
             }
 
-            fleetSlots[i].sprite = sprite;
-            TextMeshProUGUI caption = fleetSlots[i].GetComponentInChildren<TextMeshProUGUI>();
-            if (caption != null)
-                caption.text = label;
-
-            used++;
+            if (fleetSlots[indexFleet] != null)
+            {
+                fleetSlots[indexFleet].sprite = sprite;
+                var caption = fleetSlots[indexFleet].GetComponentInChildren<TextMeshProUGUI>();
+                if (caption != null)
+                    caption.text = label;
+            }
         }
     }
 
