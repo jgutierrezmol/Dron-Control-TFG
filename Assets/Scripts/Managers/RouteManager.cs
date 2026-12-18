@@ -36,7 +36,7 @@ public class RouteManager : MonoBehaviour
         if (!MatchOpen())
             return;
 
-        if (InterfaceManager.Instance != null && InterfaceManager.Instance.MenuOpen)
+        if (InterfaceManager.Instance != null && (InterfaceManager.Instance.MenuOpen || InterfaceManager.Instance.IntroOpen))
             return;
 
         Vector3 world = MouseWorld();

@@ -28,10 +28,18 @@ public class InterfaceManager : MonoBehaviour
     [SerializeField] string freeLabel;
     [SerializeField] string lockedLabel;
 
+    [SerializeField] GameObject introPanel;
+    [SerializeField] TextMeshProUGUI introText;
+    [SerializeField] TextMeshProUGUI introButtonLabel;
+    [SerializeField] string[] introLines;
+    int introIndex;
+
+
     [SerializeField] TextMeshProUGUI clockText;
     int shownSecond = -1;
 
     public bool MenuOpen => matchMenu.activeSelf;
+    public bool IntroOpen => introPanel.activeSelf;
 
     bool endShown;
 
@@ -42,7 +50,8 @@ public class InterfaceManager : MonoBehaviour
 
     void Start()
     {
-        matchMenu.SetActive(false);
+        introIndex = 0;
+        introText.text = introLines[0] + "\n" + introLines[1];
     }
 
     void Update()
@@ -91,6 +100,9 @@ public class InterfaceManager : MonoBehaviour
     public void Resume()
     {
         matchMenu.SetActive(false);
+        if (IntroOpen)
+            return;
+
         GameManager.Instance.Resume();
     }
 
@@ -214,4 +226,21 @@ public class InterfaceManager : MonoBehaviour
         int seconds = shown % 60;
         clockText.text = minutes.ToString("00") + ":" + seconds.ToString("00");
     }
+
+    public void NextIntro()
+    {
+        introIndex += 2;
+        if (introIndex >= introLines.Length)
+        {
+            introPanel.SetActive(false);
+            GameManager.Instance.Resume();
+            return;
+        }
+
+        introText.text = introLines[introIndex] + "\n" + introLines[introIndex + 1];
+
+        if (introIndex + 2 >= introLines.Length) 
+            introButtonLabel.text = "Començar";
+    }
+
 }

@@ -32,7 +32,7 @@ public class GameManager : MonoBehaviour
     {
         timeRemaining = levelConfig.LevelDurationSeconds;
         DroneManager.Instance.Configure();
-        TimeManager.Instance.Apply(1f);
+        State = MatchState.Paused;
         AudioManager.PlayMusic(levelConfig.Music);
     }
 
@@ -66,10 +66,7 @@ public class GameManager : MonoBehaviour
 
     public void TogglePause()
     {
-        if (State == MatchState.Victory || State == MatchState.Defeat)
-            return;
-
-        if (InterfaceManager.Instance.MenuOpen)
+        if (State == MatchState.Victory || State == MatchState.Defeat || InterfaceManager.Instance.MenuOpen || InterfaceManager.Instance.IntroOpen)
             return;
     
         if (State == MatchState.Paused)
@@ -98,10 +95,7 @@ public class GameManager : MonoBehaviour
 
     public void SetPlayingSpeed(float scale)
     {
-        if (State == MatchState.Victory || State == MatchState.Defeat)
-            return;
-        
-        if (InterfaceManager.Instance.MenuOpen)
+        if (State == MatchState.Victory || State == MatchState.Defeat || InterfaceManager.Instance.MenuOpen || InterfaceManager.Instance.IntroOpen)
             return;
 
         lastScale = scale;
