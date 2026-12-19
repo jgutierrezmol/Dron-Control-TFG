@@ -127,12 +127,12 @@ public class InterfaceManager : MonoBehaviour
         if (state == MatchState.Defeat) 
         { 
             ShowTitle(defeatTitle);
-            AudioManager.Fail();
+            AudioManager.Instance.Fail();
             return;
         }
 
         ShowTitle(victoryTitle);
-        AudioManager.Victory();
+        AudioManager.Instance.Victory();
         StartCoroutine(ShowScore());
     }
 

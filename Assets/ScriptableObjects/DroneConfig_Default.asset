@@ -17,5 +17,5 @@ MonoBehaviour:
   batteryCapacity: 100
   batteryCostPerUnit: 5
   rechargeSeconds: 1
-  repairSeconds: 1
+  repairSeconds: 3
   loadUnloadSeconds: 1

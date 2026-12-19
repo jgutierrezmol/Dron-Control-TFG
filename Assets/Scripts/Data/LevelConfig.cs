@@ -33,7 +33,8 @@ public class LevelConfig : ScriptableObject
 
     [SerializeField] float levelDurationSeconds = 480f;
     [SerializeField] int lastSeconds = 10;
-    [SerializeField] AudioClip music;
+
+    [SerializeField] AudioClip levelMusic;
 
     [Header("Dron")]
     [SerializeField] DroneConfig droneConfig;
@@ -58,7 +59,7 @@ public class LevelConfig : ScriptableObject
 
     public float LevelDurationSeconds => levelDurationSeconds;
     public int LastSeconds => lastSeconds;
-    public AudioClip Music => music;
+    public AudioClip LevelMusic => levelMusic; 
     public DroneConfig DroneConfig => droneConfig;
     public float[] ScoreTimes => scoreTimes;
     public FleetSlot[] Drones => drones;

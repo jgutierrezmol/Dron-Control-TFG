@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   levelDurationSeconds: 60
   lastSeconds: 30
-  music: {fileID: 8300000, guid: 2bfc646cbe044894497bec299de826bd, type: 3}
+  levelMusic: {fileID: 8300000, guid: 2bfc646cbe044894497bec299de826bd, type: 3}
   droneConfig: {fileID: 11400000, guid: 3d85dac4144c4224fae70a41f84515df, type: 2}
   scoreTimes:
   - 0.5

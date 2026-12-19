@@ -594,7 +594,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &170634297
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2176,8 +2176,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b297a19e4cde24f488d2f403f4885c1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  muted: 0
+  musicMuted: 0
   musicVolume: 1
+  effectsMuted: 0
+  effectsVolume: 1
   menuMusic: {fileID: 8300000, guid: 1212a0908402c10418c7f5c4dfbace9e, type: 3}
   pointClip: {fileID: 8300000, guid: 64b70a7abd894d142840d9a9ea987547, type: 3}
   routeClip: {fileID: 8300000, guid: 64b70a7abd894d142840d9a9ea987547, type: 3}
@@ -2186,12 +2188,12 @@ MonoBehaviour:
   takeOffClip: {fileID: 8300000, guid: d9cf93cbb2d4baf428ca765287221dbc, type: 3}
   landingClip: {fileID: 8300000, guid: eb59cf802029c7744a417578ae32c645, type: 3}
   rechargeClip: {fileID: 8300000, guid: 00480f46b05cd014b8efade0bcaf74ee, type: 3}
-  alarmClip: {fileID: 8300000, guid: da5491240a51ed749882e34215f0da9f, type: 3}
   crashClip: {fileID: 8300000, guid: e4885a74d360425429b101cfc78b1a4c, type: 3}
   lastSecondsClip: {fileID: 8300000, guid: 15c477f5530fd40458fd2425ff9bf0b2, type: 3}
   victoryClip: {fileID: 8300000, guid: d23296f30c85e47459887bc002578ab6, type: 3}
   failClip: {fileID: 8300000, guid: 5fc82eec3619cb6468516180af0bda3e, type: 3}
   successClip: {fileID: 8300000, guid: f0f8dc575a74ddf43b638ca0184d6c5b, type: 3}
+  alarmClip: {fileID: 8300000, guid: da5491240a51ed749882e34215f0da9f, type: 3}
   moveClip: {fileID: 8300000, guid: b7a9826de74ca3640841cabfea962d97, type: 3}
   waitClip: {fileID: 8300000, guid: 6d4ec28918866664cb4d45b7e2eaf5dd, type: 3}
 --- !u!4 &543587977

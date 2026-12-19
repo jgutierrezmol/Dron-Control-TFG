@@ -69,7 +69,7 @@ public class DroneManager : MonoBehaviour
         unlocked = target;
         Available += grant;
         InterfaceManager.Instance.RefreshFleet();
-        AudioManager.Success();
+        AudioManager.Instance.Success();
     }
 
     int CitiesAtLevel(int cityLevel)
@@ -93,7 +93,7 @@ public class DroneManager : MonoBehaviour
         b.MarkCrashing();
         RouteManager.Instance.RemoveRouteOf(a);
         RouteManager.Instance.RemoveRouteOf(b);
-        AudioManager.Crash();
+        AudioManager.Instance.Crash();
         StartCoroutine(CrashRoutine(a, seconds));
         StartCoroutine(CrashRoutine(b, seconds));
     }
@@ -116,7 +116,7 @@ public class DroneManager : MonoBehaviour
         Repairing--;
         Release();
         if (Repairing == 0)
-            AudioManager.Success();
+            AudioManager.Instance.Success();
     }
 
 }

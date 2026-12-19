@@ -80,7 +80,7 @@ public class CityController : MonoBehaviour
                 grain = 0;
                 coal = 0;
                 ApplySprite();
-                AudioManager.Success();
+                AudioManager.Instance.Success();
                 DroneManager.Instance.OnCityLevelChanged();
             }
             else

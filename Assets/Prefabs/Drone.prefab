@@ -238,7 +238,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   batteryFill: {fileID: 7348005473125818511}
   droneBox: {fileID: 3414964909151308299}
-  battery: 0
   crashSprites:
   - {fileID: -598156999, guid: c491e5d8bc517d841b49d28b5e67a372, type: 3}
   - {fileID: -35644882, guid: c491e5d8bc517d841b49d28b5e67a372, type: 3}
@@ -281,7 +280,7 @@ MonoBehaviour:
   - {fileID: -1800309449, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
   - {fileID: -495688990, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
   - {fileID: -543898449, guid: ec9a72ea5651bbd469cd1f950ee91a3d, type: 3}
-  landingFrameSeconds: 0.1
+  landingFrameSeconds: 0.07
 --- !u!212 &817562179388835740
 SpriteRenderer:
   m_ObjectHideFlags: 0

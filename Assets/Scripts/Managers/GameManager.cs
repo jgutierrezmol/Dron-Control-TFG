@@ -34,7 +34,7 @@ public class GameManager : MonoBehaviour
         DroneManager.Instance.Configure();
         State = MatchState.Paused;
         TimeManager.Instance.Apply(0f);
-        AudioManager.PlayMusic(levelConfig.Music);
+        AudioManager.Instance.PlayMusic(levelConfig.LevelMusic);
     }
 
     void Update()
@@ -111,7 +111,7 @@ public class GameManager : MonoBehaviour
             return;
 
         countdownSecond = shown;
-        AudioManager.LastSeconds();
+        AudioManager.Instance.LastSeconds();
     }
 
     void Enter(MatchState next)

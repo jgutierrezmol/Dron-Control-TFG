@@ -137,7 +137,7 @@ public class RouteManager : MonoBehaviour
         if (!IsRouteValid(draftPoints, draftRecharge))
         {
             RemoveLastDraftPoint();
-            AudioManager.Error();
+            AudioManager.Instance.Error();
             return;
         }
              
@@ -152,13 +152,13 @@ public class RouteManager : MonoBehaviour
         if (DroneManager.Instance.Assign(data, config) == null)
         {
             RemoveLastDraftPoint();
-            AudioManager.Error();
+            AudioManager.Instance.Error();
             return;
         }
 
         routes.Add(data);
         lines.Add(CreateLine("Route" + routes.Count));
-        AudioManager.Route();
+        AudioManager.Instance.Route();
         ClearDraft();
         RepaintRoutes();
     }
@@ -171,11 +171,11 @@ public class RouteManager : MonoBehaviour
         if (!IsRouteValid(draftPoints, draftRecharge))
         {
             RemoveLastDraftPoint();
-            AudioManager.Error();
+            AudioManager.Instance.Error();
             return;
         }
 
-        AudioManager.Point();
+        AudioManager.Instance.Point();
     }
 
     void RemoveLastDraftPoint()
@@ -198,7 +198,7 @@ public class RouteManager : MonoBehaviour
         if (building || selected < 0 || selected >= routes.Count)
             return;
 
-        AudioManager.Delete();
+        AudioManager.Instance.Delete();
 
         if (routes[selected].drone != null)
             Destroy(routes[selected].drone.gameObject);

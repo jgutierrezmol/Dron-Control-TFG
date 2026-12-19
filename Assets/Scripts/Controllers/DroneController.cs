@@ -52,9 +52,7 @@ public class DroneController : MonoBehaviour
     bool moveSoundOn;
     bool waitSoundOn;
     bool takeoffAnim;
-    bool waitTakeoffSound;
     bool keepFlySound;
-    Coroutine takeoffAudioRoutine;
     RechargeController chargingAt;
 
     public bool Crashing { get; private set; }
@@ -168,9 +166,9 @@ public class DroneController : MonoBehaviour
 
         moveSoundOn = moving;
         if (moving)
-            AudioManager.BeginMove();
+            AudioManager.Instance.BeginMove();
         else
-            AudioManager.EndMove();
+            AudioManager.Instance.EndMove();
     }
 
     void UpdateWaitSound()
@@ -182,69 +180,35 @@ public class DroneController : MonoBehaviour
 
         waitSoundOn = waiting;
         if (waiting)
-            AudioManager.BeginWait();
+            AudioManager.Instance.BeginWait();
         else
-            AudioManager.EndWait();
+            AudioManager.Instance.EndWait();
     }
 
     bool WantsMoveSound()
     {
-        if (route == null || waitTakeoffSound || IsStopped || Crashing || Time.timeScale <= 0f)
+        if (route == null || IsStopped || Crashing || Time.timeScale <= 0f)
             return false;
-        if (keepFlySound || takeoffAnim)
+        if (keepFlySound)
             return true;
         return IsFlying();
     }
 
     void PlayPadLanding()
     {
-        CancelTakeoffAudio();
         keepFlySound = false;
         takeoffAnim = false;
         if (moveSoundOn)
         {
             moveSoundOn = false;
-            AudioManager.EndMove();
+            AudioManager.Instance.EndMove();
         }
-        AudioManager.Landing();
+        AudioManager.Instance.Landing();
     }
 
     void BeginTakeoffAudio()
     {
-        if (takeoffAudioRoutine != null)
-        {
-            StopCoroutine(takeoffAudioRoutine);
-            takeoffAudioRoutine = null;
-        }
-
-        waitTakeoffSound = true;
-        AudioManager.TakeOff();
-        float duration = AudioManager.TakeOffDuration();
-        if (duration <= 0f)
-        {
-            waitTakeoffSound = false;
-            return;
-        }
-
-        takeoffAudioRoutine = StartCoroutine(FinishTakeoffAudio(duration));
-    }
-
-    IEnumerator FinishTakeoffAudio(float duration)
-    {
-        yield return new WaitForSeconds(duration);
-        takeoffAudioRoutine = null;
-        waitTakeoffSound = false;
-        UpdateMoveSound();
-    }
-
-    void CancelTakeoffAudio()
-    {
-        if (takeoffAudioRoutine == null)
-            return;
-
-        StopCoroutine(takeoffAudioRoutine);
-        takeoffAudioRoutine = null;
-        waitTakeoffSound = false;
+        AudioManager.Instance.TakeOff();
     }
 
     bool IsIdling()
@@ -484,7 +448,7 @@ public class DroneController : MonoBehaviour
             ShowBox(false);
         }
         else
-            AudioManager.Recharge();
+            AudioManager.Instance.Recharge();
 
         RefreshSprite();
     }
@@ -569,16 +533,15 @@ public class DroneController : MonoBehaviour
 
     void OnDestroy()
     {
-        CancelTakeoffAudio();
-        if (moveSoundOn)
+        if (moveSoundOn && AudioManager.Instance != null)
         {
             moveSoundOn = false;
-            AudioManager.EndMove();
+            AudioManager.Instance.EndMove();
         }
-        if (waitSoundOn)
+        if (waitSoundOn && AudioManager.Instance != null)
         {
             waitSoundOn = false;
-            AudioManager.EndWait();
+            AudioManager.Instance.EndWait();
         }
 
         if (chargingAt != null)
@@ -602,12 +565,12 @@ public class DroneController : MonoBehaviour
         if (!gap.isOverlapped)
         {
             if (GetInstanceID() < otherDrone.GetInstanceID())
-                AudioManager.BeginAlarm();
+                AudioManager.Instance.BeginAlarm();
             return;
         }
 
         if (GetInstanceID() < otherDrone.GetInstanceID())
-            AudioManager.EndAlarm();
+            AudioManager.Instance.EndAlarm();
 
         DroneManager.Instance.Crash(this, otherDrone);
     }
@@ -639,7 +602,7 @@ public class DroneController : MonoBehaviour
             return;
 
         if (GetInstanceID() < otherDrone.GetInstanceID())
-            AudioManager.EndAlarm();
+            AudioManager.Instance.EndAlarm();
     }
 
     public IEnumerator PlayCrashAnimation()
