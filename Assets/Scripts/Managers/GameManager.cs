@@ -33,6 +33,7 @@ public class GameManager : MonoBehaviour
         timeRemaining = levelConfig.LevelDurationSeconds;
         DroneManager.Instance.Configure();
         State = MatchState.Paused;
+        TimeManager.Instance.Apply(0f);
         AudioManager.PlayMusic(levelConfig.Music);
     }
 
