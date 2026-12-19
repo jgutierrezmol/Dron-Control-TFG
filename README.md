@@ -9,7 +9,9 @@ Per provar directament l'estat actual del joc sense necessitat d'instal·lar Uni
 
 ## Com provar el joc en Unity
 - La versió de l'editor és **Unity 2021.3.4f1**.
-- Obriu l'escena `Assets/Scenes/MainTitle.unity` i premeu Play. L'escena de la partida és `Assets/Scenes/Game.unity`.
+- Obriu l'escena `Assets/Scenes/Splash.unity` i premeu Play. 
+- Després dels splashes s'obre `Assets/Scenes/MainTitle.unity`. 
+- L'escena de la partida és `Assets/Scenes/Game.unity`.
 
 ### Objectiu
 - L'objectiu és que les diferents ciutats arribin a un determinat nivell i quantitat de recursos. És configurable per a cada mapa.
