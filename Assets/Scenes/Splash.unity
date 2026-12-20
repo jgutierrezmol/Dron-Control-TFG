@@ -489,7 +489,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   universityPanel: {fileID: 6000}
   titlePanel: {fileID: 7000}
-  seconds: 3
+  seconds: 2.5
 --- !u!1 &6000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1027,7 +1027,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 669, y: -473}
+  m_AnchoredPosition: {x: 652, y: -397}
   m_SizeDelta: {x: 464.5825, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7302
@@ -1058,7 +1058,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Treball Final\nGrau d'Enginyeria Inform\xE0tica"
+  m_text: "Treball Final de Grau\nEnginyeria Inform\xE0tica"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

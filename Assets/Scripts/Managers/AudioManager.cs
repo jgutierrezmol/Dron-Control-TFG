@@ -138,6 +138,22 @@ public class AudioManager : MonoBehaviour
     #endregion Music
 
     #region loopClips
+    void Update()
+    {
+        if (Time.timeScale <= 0f)
+        {
+            if (alarmSource.isPlaying)
+                alarmSource.Stop();
+            return;
+        }
+
+        if (alarmPairs > 0 && !alarmSource.isPlaying && alarmClip != null)
+        {
+            alarmSource.clip = alarmClip;
+            alarmSource.Play();
+        }
+    }
+
     public void BeginAlarm()
     {
         alarmPairs++;

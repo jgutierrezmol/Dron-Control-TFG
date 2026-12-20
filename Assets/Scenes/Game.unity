@@ -2718,7 +2718,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 696129315}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -6.36, y: 1.74, z: 0}
+  m_LocalPosition: {x: -2.62, y: 6.76, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4214,7 +4214,7 @@ MonoBehaviour:
   introButtonLabel: {fileID: 1978308176}
   introLines:
   - 'Ens trobem en l''any 2050. '
-  - "Les carreteres s\xF3n buides. "
+  - 'Les carreteres estan buides. '
   - "Els transportistes ja no s\xF3n necessaris. "
   - "La log\xEDstica es fa amb drons. "
   - "Organitza l'espai aeri d'aquesta regi\xF3. "
