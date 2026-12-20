@@ -466,10 +466,7 @@ public class DroneController : MonoBehaviour
         waiting = false;
         battery = DroneConfig.BatteryCapacity;
 
-        if (done == WaitKind.Load)
-            speed = OutboundSpeed();
-        else if (done == WaitKind.Unload)
-            speed = DroneConfig.Speed;
+        speed = OutboundSpeed();
 
         waitKind = WaitKind.None;
 

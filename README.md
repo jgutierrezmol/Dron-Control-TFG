@@ -21,7 +21,8 @@ Per provar directament l'estat actual del joc sense necessitat d'instal·lar Uni
 - Clic esquerre en un centre de producció: comença una ruta. Els clics següents afegeixen punts. Un clic en una estació de recàrrega afegeix una parada, i un clic en una ciutat confirma la ruta si és vàlida i hi ha un dron lliure.
 - Clic dret: desfa l'últim punt. Si només queda l'origen, cancel·la el traçat.
 - **Esc**: cancel·la el traçat. Si no n'hi ha cap, obre o tanca el menú de pausa.
-- Clic esquerre sobre una ruta ja creada: la selecciona i passa a groc. **Supr** esborra la ruta seleccionada.
+- Clic esquerre sobre una ruta ja creada: la selecciona i passa a groc. 
+- **Supr** o **Retrocés** esborra la ruta seleccionada.
 - Clic esquerre sobre un dron: l'atura o el reprèn.
 - La velocitat de simulació es pot modificar amb els botons de la interfície x0,5, x1 i x2.
 - La simulació es pot aturar clicant el botó x0.

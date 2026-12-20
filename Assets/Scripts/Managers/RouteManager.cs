@@ -47,7 +47,7 @@ public class RouteManager : MonoBehaviour
         if (!overUi && Input.GetMouseButtonDown(1))
             OnRightClick();
 
-        if (Input.GetKeyDown(KeyCode.Delete))
+        if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace))
             DeleteSelected();
 
         if (building)
@@ -77,6 +77,13 @@ public class RouteManager : MonoBehaviour
             if (production != null)
             {
                 selected = -1;
+                if (DroneManager.Instance.Available <= 0)
+                {
+                    AudioManager.Instance.Error();
+                    RepaintRoutes();
+                    return;
+                }
+
                 StartDraft(production, world);
                 RepaintRoutes();
                 return;
